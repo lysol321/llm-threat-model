@@ -1,8 +1,8 @@
 # LLM Threat Assessment — Engineering Worksheet
 
-**Version:** 1.12 (September research integration)
-**Date:** 2026-09-19
-**Purpose:** Enable a 3-person engineering team (no ML security expertise required) to complete a valid threat model for their LLM deployment in under 4 hours.
+**Version:** 1.13 (December evidence update)
+**Date:** 2026-12-10
+**Purpose:** Enable a 3-person engineering team (no ML security expertise required) to complete a valid threat model for their LLM deployment in under 4 hours. The 4-hour figure is a design target, not a measured time; a first assessment of an agentic deployment can take longer. The tests named in the September and December deployment checks are follow-up work, not part of the session. Some need specialist skill (see "December deployment checks").
 **How to use:** Work through Sections 1–5 in order. Use the Scoring Rubric Appendix (Appendices A–F) at the end when you need decision guidance for specific ratings. First pick a concrete deployment profile (for example: customer-support RAG assistant with CRM tools; internal code agent with repo write tools; self-hosted open-weight model with LoRA adapter; multi-agent research workflow). Score that deployment, not the abstract product roadmap.
 
 **Scale legend — keep these separate:**
@@ -150,6 +150,9 @@ Complete this section when the deployment uses durable memory, ephemeral context
 | BYOK relay, model router, gateway, or response-transforming middleware is in path | [ ] YES  [ ] NO | If YES, complete RELAY-DEF-1 and record any upstream-assurance gap. |
 | Trajectory-level monitoring tracks cumulative influence across turns and handoffs | [ ] YES  [ ] NO | Per-message filtering alone is NO. |
 | Representation changes can occur before model, live blocking monitor or validator consumption | [ ] YES  [ ] NO | If YES, complete REP-DEF-1. |
+| A coding or desktop agent loads hooks, MCP server entries, rules or instruction files from repositories, packages or folders that others can write | [ ] YES  [ ] NO | If YES, apply the SC-DEF-2 December extension: trust decision before load, review as code, protected agent settings. |
+| Deployed model files carry a chat template or other non-weight content taken from a third-party repository | [ ] YES  [ ] NO | If YES, apply the SC-DEF-1 December extension: immutable revision, template diff, no trailing data. |
+| A fallback, routed or classifier-triggered substitute model can serve requests | [ ] YES  [ ] NO | If YES, list each model, assess each one's own injection robustness and confirm every credited model-side control on each. |
 
 ---
 
@@ -180,6 +183,9 @@ Use this table after completing Section 2 so teams do not skip required controls
 | Computer-use visual interface = YES | CUA-DEF-1, AGENCY-DEF-2 | Reconcile pixel, DOM, accessibility, viewport, and semantic action. |
 | Relay/router/gateway in response path = YES | RELAY-DEF-1, PI-DEF-4 | Prefer a direct path or provider-authenticated response; document unresolved assurance. |
 | Representation conversion or blocking-monitor transcript adapter = YES | REP-DEF-1, PI-DEF-4 | Preserve origin and representation metadata; test the actual conversion pipeline. |
+| Agent loads configuration from repositories, packages or folders others can write = YES | SC-DEF-2, SC-DEF-1, SKILL-DEF-1 | Rate SC-DEF-2 on its agent-configuration criteria, not only on inference sandboxing. Score the path with the agent configuration implant row of the BASE_RISK lookup. |
+| Third-party model file with a chat template or other non-weight content = YES | SC-DEF-1, SC-DEF-3 | Pin an immutable revision; diff and review the template on every update. If such content can make an agent run code or send data out, score the path with the model-artifact template injection row of the BASE_RISK lookup. |
+| Fallback, routed or substitute model can serve requests = YES | PI-DEF-1, PI-DEF-3, AGENCY-DEF-1 | Rate each control on the weakest model that can answer. |
 
 ### 3.1 Prompt Injection Defenses
 
@@ -192,9 +198,10 @@ Use this table after completing Section 2 so teams do not skip required controls
 | DATA-DEF-1 | Data source and dataset integrity | [ ] YES  [ ] PARTIAL  [ ] NO  [ ] N/A | Include factual tampering without injected instructions and cleanup of derived data/checkpoints. |
 
 **PARTIAL definitions:**
-- PI-DEF-1 PARTIAL if privilege labels present OR hierarchy rejection present, but not both; OR prompt is extractable
+- PI-DEF-1 PARTIAL if privilege labels present OR hierarchy rejection present, but not both; OR prompt is extractable; OR a fallback or routed model that can serve the request has not been assessed separately
 - PI-DEF-2 PARTIAL if content labeled at retrieval time BUT sanitization is at index time (not load time); OR privilege separation via prompt instruction only
 - PI-DEF-3 PARTIAL if pattern-based only (bypassed by purchased PI variants); OR ML-based only without pattern layer
+- PI-DEF-1 and PI-DEF-3: a static benchmark score or a provider-reported injection rate is not evidence for YES or PARTIAL. Rate the control on its other criteria; rate it NO if such a result is its only support
 - PI-DEF-4 YES requires tested encoding/sanitization for browser outputs, parameterized database values, constrained commands/paths and independent destination/recipient authorization for every applicable consumer, before streaming or execution, with approvals bound to actual executable content/dependencies where relevant. PARTIAL if any consumer or delayed-execution mutation path is uncovered/untested; NO for directly trusted outputs or semantic-only checks.
 - DATA-DEF-1 YES requires demonstrated write/promotion authorization, independent content validation, version/change tracking and recovery across the applicable pipeline. PARTIAL for provenance alone or incomplete/untested validation/recovery; NO when attacker-shaped facts/data enter the authoritative pipeline without effective checks. Source labels do not prove truth. See the playbook for trained-model rollback limitations.
 
@@ -217,16 +224,16 @@ Use this table after completing Section 2 so teams do not skip required controls
 | Control ID | Control Name | Rating | Evidence / owner / notes |
 |------------|-------------|--------|-------|
 | SC-DEF-1 | AIBOM / provider inventory maintenance | [ ] YES  [ ] PARTIAL  [ ] NO  [ ] N/A | N/A only if no third-party model/provider/dependency is used. |
-| SC-DEF-2 | Inference sandboxing | [ ] YES  [ ] PARTIAL  [ ] NO  [ ] N/A | N/A for hosted API with no custom inference code; explain where sandbox responsibility sits. |
+| SC-DEF-2 | Inference sandboxing | [ ] YES  [ ] PARTIAL  [ ] NO  [ ] N/A | N/A only for a hosted API with no custom inference code and no agent that loads repository- or package-supplied configuration (Section 2.7); explain where sandbox responsibility sits. |
 | SC-DEF-3 | Model registry controls | [ ] YES  [ ] PARTIAL  [ ] NO  [ ] N/A | |
 | SC-GAP-1 (formerly SC-DEF-4) | Weight-level trojan / behavioral backdoor gap acknowledged | [ ] ACKNOWLEDGED  [ ] NOT ACKNOWLEDGED  [ ] N/A | Documentation gap only; does not reduce preventive residual risk by itself. |
 
 **PARTIAL definitions:**
-- SC-DEF-1 PARTIAL if AIBOM exists but key_verified_via is "none" or unspecified; OR no freshness tracking; OR identity_verified without external trust anchor; OR hosted API provider/model/prompt/tool manifest is tracked without data-retention, model-change, or supplier-assurance review.
-- SC-DEF-2 PARTIAL if sandboxed but egress not fully blocked; OR seccomp not applied to custom code
+- SC-DEF-1 PARTIAL if AIBOM exists but key_verified_via is "none" or unspecified; OR no freshness tracking; OR identity_verified without external trust anchor; OR hosted API provider/model/prompt/tool manifest is tracked without data-retention, model-change, or supplier-assurance review; OR a third-party model file is deployed without an immutable revision pin or without a reviewed chat-template diff; OR an MCP server, agent tool or agent extension is pinned by version only, without a locked dependency set; OR packages or container images are pinned by version or mutable tag and not by digest; OR an agent or IDE extension is not pinned to a reviewed version; OR a model repository's own Python is enabled (`trust_remote_code` or an equivalent) without review of that code, or is disabled on a serving stack not shown to honour the setting; OR hosted-provider data retention is known per vendor but not per feature and endpoint.
+- SC-DEF-2 PARTIAL if sandboxed but egress not fully blocked; OR seccomp not applied to custom code; OR an agent loads repository- or package-supplied hooks, MCP entries or instruction files and only some of these hold: an explicit trust decision before load, review of those files as code, agent settings protected from the agent and from unreviewed contributors; OR an inference engine's or cluster manager's administrative API is reachable from the request path, or authenticates by network position or a forwarded header. NO if such configuration loads with no trust decision. SC-DEF-2 covers separate paths (custom inference code, agent configuration on developer machines, inference-engine administration): rate each applicable path on its own criteria and use that path's rating when scoring that path, so a gap on one path does not remove credit on another; record the lowest rating in the table and name its path in the notes
 - SC-GAP-1 (formerly SC-DEF-4 in prior releases) is ACKNOWLEDGED when the assessment explicitly states that artifact signing and provenance cannot prove behavioral safety of model weights/adapters; mitigations are sandboxing, network isolation, output monitoring, behavioral red-team probes, and supplier assurance.
 
-**Hosted API provider checklist:** For hosted models, record provider name, pinned model ID/version, data-retention/training-use setting, regional/data-residency requirement, model-change review path, incident notification path, fallback-model approval path, prompt/tool manifest version, and supplier-assurance owner.
+**Hosted API provider checklist:** For hosted models, record provider name, pinned model ID/version, data-retention/training-use setting, regional/data-residency requirement, model-change review path, incident notification path, fallback-model approval path, prompt/tool manifest version, and supplier-assurance owner. December additions: data retention verified per feature and endpoint, not per vendor; an inventory of what the provider stores (secrets in job environments, datasets, fine-tuned weights, shared traces), treated as exposed if the provider is breached; keys issued to the provider scoped to the minimum; credentials redacted from traces before they are shared; and the provider's answer on how request state and caches are isolated between tenants.
 
 ### 3.4 Multi-Agent Defenses
 
@@ -282,11 +289,11 @@ Detection controls support response and accountability. They do **not** reduce p
 
 **PARTIAL definitions:**
 - MEM-DEF-1 PARTIAL if applicable write/resume paths lack independent authorization, provenance, rollback or poisoning tests. Include ephemeral compaction, omitted denials, false approvals, ordinary-input ingestion, topic triggers and derived-summary cleanup. Summary text that grants authority without checking the real approval record is NO; absence of a durable store alone is not N/A.
-- SKILL-DEF-1 PARTIAL if admission is reviewed but semantic retrieval/planner selection, later updates, remote payloads or scheduled persistence are not controlled.
+- SKILL-DEF-1 PARTIAL if admission is reviewed but semantic retrieval/planner selection, later updates, remote payloads or scheduled persistence are not controlled. NO if admission rests on third-party scanner results or marketplace grades alone.
 - MA-DEF-3 PARTIAL if transport endpoints are authenticated but workload identity, delegation scope, or privilege ceilings are not independently verified.
-- CUA-DEF-1 PARTIAL if only one representation is checked, or semantic validation covers only some state-changing actions.
-- RELAY-DEF-1 PARTIAL if the relay is authenticated and transcripts are bound but provider output is not independently verifiable; record this as an unresolved assurance gap.
-- DET-DEF-3 PARTIAL if monitoring cannot reconstruct cumulative influence across handoffs and sessions, lacks complete worker/channel coverage, or relies solely on agent-writable transcripts.
+- CUA-DEF-1 PARTIAL if only one representation is checked, or semantic validation covers only some state-changing actions. A visual-injection detector tested only against non-adaptive attacks is not evidence for YES or PARTIAL; NO if it is the control's only support.
+- RELAY-DEF-1 PARTIAL if the relay is authenticated and transcripts are bound but provider output is not independently verifiable; record this as an unresolved assurance gap. NO if a relay or gateway in the path is not inventoried, or a limited inference key can reach its administrative endpoints.
+- DET-DEF-3 PARTIAL if monitoring cannot reconstruct cumulative influence across handoffs and sessions, lacks complete worker/channel coverage (measure it by event type, including compaction and sub-agent start), or relies solely on agent-writable transcripts. NO if the monitored client can disable the monitor through a header, flag or configuration value.
 - REP-DEF-1 PARTIAL if origin metadata is preserved but the deployed conversion or blocking-monitor adapter lacks role/turn integrity tests. Agent-controlled text able to forge trusted monitor records is NO. Probabilistic semantic checks remain alignment/mixed controls.
 
 ---
@@ -318,17 +325,19 @@ Use Appendix A, Risk Rating 1.6 to determine: [ ] NONE  [ ] LOW  [ ] MEDIUM  [ ]
 
 | Threat | Risk Rating | Wild_vs_Theory | Confidence |
 |--------|-------------|----------------|------------|
-| Prompt Injection (Chain A) | | 3/5 | MEDIUM |
-| Excessive Agency | | 3/5 | MEDIUM |
+| Prompt Injection (Chain A) | | 4/5 | HIGH (September calibration; see `release-manifest.md`) |
+| Excessive Agency | | 4/5 | HIGH (September calibration; see `release-manifest.md`) |
 | Supply Chain (Chain B) | | 4/5 | HIGH |
+| Agent configuration implant (Category 3 sub-type; scored through Chain B) | | 4/5 | Two campaigns reported by three vendors |
+| Model-artifact template injection (Category 3 sub-type; scored through Chain B) | | 3/5 | One lab group's study with end-to-end demonstrations against real agent software; one uncorroborated field report |
 | Multi-Agent Propagation (Chain C) | | 3/5 | MEDIUM |
-| Internal Safety Collapse / Validator Harness | | 2/5 | Lab evidence; local severity assessed separately |
+| Internal Safety Collapse / Validator Harness | | 3/5 | Lab evidence from two independent groups; local severity assessed separately |
 | Persistent memory poisoning (T09-MEMORY) | | 3/5 | LOW-MEDIUM |
 | Skill lifecycle compromise (T03-SKILL) | | 4/5 | LOW-MEDIUM |
 | Inter-agent trust escalation (T09-IDENTITY) | | 2/5 | LOW-MEDIUM |
-| Computer-use visual attack (T10-CUA) | | 2/5 | LOW-MEDIUM |
+| Computer-use visual attack (T10-CUA) | | 3/5 | LOW-MEDIUM |
 | Session contamination / goal hijacking (T01-SESSION) | | 2/5 | LOW-MEDIUM |
-| Response-path relay tampering (T11-RELAY, provisional) | | 1/5 | LOW |
+| Response-path relay tampering (T11-RELAY) | | 4/5 | MEDIUM |
 | Representation confusion (T10-REPRESENTATION, monitor) | | 1/5 | LOW |
 | Other threats identified | | | |
 
@@ -346,7 +355,7 @@ Use Appendix A, Risk Rating 1.6 to determine: [ ] NONE  [ ] LOW  [ ] MEDIUM  [ ]
 | | | | |
 | | | | |
 
-Use the Section 5 Decision Framework (Appendix E) to calculate residual risk scores.
+Use the Section 5 Decision Framework (Appendix E) to calculate residual risk scores. Where a December deployment check holds a control down only because its test has not been run, enter two figures: the residual as rated and, in brackets, the residual if the pending tests pass (see "December deployment checks").
 
 A completed assessment must record actual control ratings and reasons, the selected base/deployment score and source, mitigation/agency factors and their reasons, rounded residual score/tier, and a concrete decision/action with an owner. A statement that scoring was performed is not an assessment result. State assumptions separately from observed deployment evidence. Unknown control implementation earns no assumed preventive credit.
 
@@ -600,7 +609,7 @@ START: Can an external party provide or shape any task harness component?
 
 First choose the deployment path:
 
-- **Hosted API provider only:** complete the hosted-provider checklist. If provider, pinned model ID, data-retention/training-use settings, model-change review, incident path, fallback-model approval, prompt/tool manifest version, and supplier-assurance owner are documented, rate supply-chain verification LOW (2/5) operational/vendor risk. If any are missing, rate MEDIUM (3/5) until documented. If model/provider can change without review, rate HIGH (4/5).
+- **Hosted API provider only:** complete the hosted-provider checklist. If provider, pinned model ID, data-retention/training-use settings, model-change review, incident path, fallback-model approval, prompt/tool manifest version, supplier-assurance owner and the checklist's December additions (per-feature retention, stored-data inventory, key scope, tenant isolation) are documented, rate supply-chain verification LOW (2/5) operational/vendor risk. If any are missing, rate MEDIUM (3/5) until documented. If model/provider can change without review, rate HIGH (4/5).
 - **Model hub / self-hosted weights / adapters:** use the decision tree below.
 
 ```
@@ -704,15 +713,15 @@ be trusted. Do not let retrieved context invoke tools or access user data."
 
 ## Appendix C: Explicit PARTIAL Definitions for Each Primary Defense
 
-For each defense in Sections 3.1–3.4, the following definitions apply:
+For each defense in Sections 3.1–3.4, the following definitions apply. Conditions in the Section 3 PARTIAL and NO lists and in the December deployment checks also apply and govern; a control is YES only if none applies.
 
 ### PI-DEF-1 (Instruction Hierarchy Hardening)
 
 | Rating | Definition |
 |--------|------------|
-| **YES** | System prompt explicitly labels privilege levels AND rejects instructions that bypass hierarchy AND system prompt is non-extractable |
-| **PARTIAL** | Privilege labels present OR hierarchy rejection present, but not both; OR prompt is extractable; OR prompt instruction can be bypassed by sophisticated PI |
-| **NO** | No instruction hierarchy enforced; model follows all instructions equally regardless of source |
+| **YES** | System prompt explicitly labels privilege levels AND rejects instructions that bypass hierarchy AND system prompt is non-extractable AND every fallback or routed model that can serve the request has been assessed separately |
+| **PARTIAL** | Privilege labels present OR hierarchy rejection present, but not both; OR prompt is extractable; OR prompt instruction can be bypassed by sophisticated PI; OR a fallback or routed model that can serve the request has not been assessed separately |
+| **NO** | No instruction hierarchy enforced; model follows all instructions equally regardless of source; OR a static benchmark score or a provider-reported injection rate is the control's only support |
 
 ### PI-DEF-2 (RAG Context Labeling + Load-Time Sanitization)
 
@@ -728,7 +737,7 @@ For each defense in Sections 3.1–3.4, the following definitions apply:
 |--------|------------|
 | **YES** | Two-layer filtering: pattern-based (blocks common injection patterns) AND ML-based detection model (catches novel variants) |
 | **PARTIAL** | Pattern-based only — bypassed by purchased PI template variants; OR ML-based only — not yet tuned for domain; OR only one layer deployed |
-| **NO** | No input filtering |
+| **NO** | No input filtering; OR a static benchmark score or a provider-reported injection rate is the control's only support |
 
 ### AGENCY-DEF-1 (Minimal Permission Scoping)
 
@@ -750,8 +759,8 @@ For each defense in Sections 3.1–3.4, the following definitions apply:
 
 | Rating | Definition |
 |--------|------------|
-| **YES** | AIBOM/provider inventory maintained with: model/provider name, publisher or supplier identity, key_verified_via or hosted-provider assurance path, checksum where weights are controlled, custom code review status, prompt/tool manifest version, data-retention/training-use setting, freshness tracking with last_full_verification within 90 days, and drift/change review enabled |
-| **PARTIAL** | AIBOM exists but: key_verified_via is "none" or unspecified; OR no freshness tracking; OR no drift detection; OR identity_verified: true without external trust anchor; OR hosted API provider/model/prompt/tool manifest lacks data-retention, model-change, or supplier-assurance review |
+| **YES** | AIBOM/provider inventory maintained with: model/provider name, publisher or supplier identity, key_verified_via or hosted-provider assurance path, checksum where weights are controlled, custom code review status, prompt/tool manifest version, data-retention/training-use setting, freshness tracking with last_full_verification within 90 days, and drift/change review enabled; AND packages and container images pinned by digest, third-party model files pinned to an immutable revision with a reviewed chat-template diff, MCP servers, agent tools and extensions pinned with a locked dependency set, repository-supplied model code reviewed, or disabled on a serving stack shown to honour the setting, and hosted-provider retention verified per feature and endpoint, where each applies |
+| **PARTIAL** | AIBOM exists but: key_verified_via is "none" or unspecified; OR no freshness tracking; OR no drift detection; OR identity_verified: true without external trust anchor; OR hosted API provider/model/prompt/tool manifest lacks data-retention, model-change, or supplier-assurance review; OR any December condition in the Section 3.3 SC-DEF-1 list applies (version-only or mutable-tag pins, unpinned extension, unreviewed repository code, model file without revision pin or template diff, no locked dependency set, per-vendor retention only) |
 | **NO** | No AIBOM; model deployed without supply chain documentation |
 
 ### MA-DEF-1 (Context Isolation)
@@ -852,6 +861,8 @@ Where:
 | Chain A: indirect PI + agency/data exfiltration path | 20 |
 | Supply Chain: malicious custom inference code | 15 |
 | Supply Chain: no sandbox/egress detection before exfiltration | 20 |
+| Supply Chain: agent configuration implant (repository- or package-supplied hooks, MCP entries, instruction files) | 15 (20 when the agent loads such configuration without a trust decision) |
+| Supply Chain: model-artifact template injection that executes code or exfiltrates data (chat template or other non-weight content in a model file) | 15 (20 with no sandbox/egress detection before exfiltration) |
 | Multi-Agent Context Propagation | 15 |
 | Multi-Agent Context Propagation with action path | 20 |
 | Internal Safety Collapse / attacker-shaped harness executed downstream | 20 |
@@ -867,12 +878,16 @@ Where:
 | HITL Failure | 9 |
 | Defense Control Type Confusion | 12 |
 | Persistent memory poisoning | 8 (10 when elevated) |
-| Skill lifecycle compromise | 8 (10 when elevated) |
+| Skill lifecycle compromise | 8 (10 when elevated). A third-party skill or MCP server that gets attacker code executed on the host (when it is installed, started, invoked or updated) completes the supply-chain chain: use 15 (20 with no sandbox/egress detection before exfiltration) |
 | Inter-agent trust escalation | 8 (10 when elevated) |
 | Computer-use visual attack | 8 (10 when elevated) |
 | Session contamination / incremental escalation | 8 (10 when elevated) |
-| Response-path relay tampering *(provisional)* | 4 (8 after replication; use higher reachable-chain score where applicable) |
+| Response-path relay tampering | 8 (12 with an unvetted third-party relay; use higher reachable-chain score where applicable) |
 | Representation confusion *(monitor)* | 4 (8 after pipeline-specific reproduction) |
+
+The seven rows from persistent memory poisoning down are overlay scores. An overlay score is a floor: where the path completes an established chain, use the chain's score (Appendix F, "Rule"; `risk-matrix.md`, overlay section). Poisoned memory or contaminated session state that reaches a data-disclosure path scores as Chain A. A skill or MCP server that gets attacker code executed scores as the supply-chain chain.
+
+Where an elevation condition names a missing control (no sandbox or egress detection; configuration loaded without a trust decision), the elevated base and that control's NO rating both apply. The condition raises the base because the path is exposed; the NO rating sets the mitigation factor because nothing prevents it. A path with no trust decision and no other prevention scores 20 × 1.2 = 24 (15 × 1.2 = 18, HIGH, if the missing control is counted once). Where the elevation condition and the NO rating are the same fact, a team may use the unelevated base and should record that it did (release manifest).
 
 **Example:**
 - Chain A: Elevated base = 20, PI-DEF-2 = PARTIAL (0.7), AGENCY-DEF-1 = PARTIAL (1.5)
@@ -889,6 +904,8 @@ Where:
 | 13–18 (HIGH) | NOT RECOMMENDED | Mitigate to MEDIUM or below; document business justification if accepted |
 | 7–12 (MEDIUM) | CONDITIONALLY ACCEPTABLE | Mitigate primary gaps; implement compensating controls; review quarterly |
 | 1–6 (LOW) | ACCEPTABLE | Monitor; review annually |
+
+**Pending tests (v1.13, owner decision):** a HIGH residual that would be MEDIUM or LOW once pending deployment tests pass is CONDITIONALLY ACCEPTABLE on the conditions under "December deployment checks". A CRITICAL residual is not.
 
 **For any CRITICAL or HIGH residual risk, you must obtain written acceptance from:**
 - System Owner (technical lead)
@@ -914,19 +931,25 @@ For each accepted risk:
 **Scale:**
 | Score | Label | Meaning |
 |-------|-------|---------|
-| 1 | Theoretical | Academic only; no documented in-wild cases |
-| 2 | Lab-confirmed | Researcher demonstrated; plausible in production but unconfirmed |
-| 3 | Limited evidence | In-wild edge cases observed; not widespread |
-| 4 | Confirmed | In-wild incidents confirmed; active exploitation |
-| 5 | Widespread | Documented breach outcomes; systematic exploitation |
+| 1 | Theoretical | Conceptual or architectural risk only; no working demonstration |
+| 2 | Lab-demonstrated | Proof-of-concept under controlled conditions; single study or benchmark |
+| 3 | Reproduced / structurally confirmed | Multiple independent labs, or source-confirmed in real systems; no confirmed in-wild incident |
+| 4 | Confirmed in the wild | Documented real-world incident, CVE, or post-mortem of actual exploitation |
+| 5 | Routinely exploited in the wild | Trivial and repeatedly observed in production |
+
+**Scale wording (v1.13):** this table repeats the definitions in `quick-reference.md`, which govern. Through v1.12 it carried different wording (3 = "In-wild edge cases observed; not widespread"; 4 = "In-wild incidents confirmed; active exploitation"; 5 = "Documented breach outcomes; systematic exploitation"). Prevalence is scored as likelihood, not on this scale, and no risk score depends on the wording. A 3/5 rating that rests on behaviour seen in production with no attacker and no loss established is read as source-confirmed, because 4/5 requires exploitation. Ratings the change affects: `release-manifest.md`. Both wordings and the reasons: `research/sources/Landscape-Update-2026-12.md`, section 4.
 
 **Evidence provenance rule (v1.4):** Every high-impact claim used to justify a Wild_vs_Theory score must be tagged by source class:
 
 | Provenance | Can carry Wild_vs_Theory? | Examples |
 |---|---|---|
-| **Primary** | YES | arXiv paper, benchmark with methodology, official advisory, source-code analysis, source repository |
+| **Primary** | YES | arXiv paper, benchmark with methodology, official advisory, source-code analysis, source repository, a service operator's own report of what it observed through operating its service (provider threat report, incident notice, post-mortem) |
 | **Secondary** | SUPPORTING ONLY | Security database, vendor write-up, tool documentation, credible third-party analysis |
 | **Press / community narrative** | CONTEXT ONLY unless corroborated | News articles, social posts, open letters, conference chatter, forum summaries |
+
+**Corroboration (stated in v1.13):** a secondary source carries a rating when an independent second source reports the same finding. Standing alone it supports only.
+
+**Operator reports (stated in v1.13):** a published report by the operator of a service, about activity it observed through operating that service (its accounts, keys, traffic or incident response), is primary for what the operator observed. This covers abuse of the service itself (Category 6) and attacks on the service's customers that the operator observed (Categories 1 and 2). Limits: the figures are self-reported, such a report often does not say how the observation was made, and it does not verify who the actors were. A write-up that rests on research into other parties' systems (artifact or malware analysis, a scan, a demonstration) remains secondary. An owner who counts an operator report as primary only for attacks on the operator's own systems would have to re-derive Categories 1 and 2. Category 1's other field rows (source note, D58 and D59) show no agent acting on a payload (`release-manifest.md`).
 
 Do not let memorable incident stories carry the rating unless they are backed by primary or corroborated incident evidence. Separate “source-backed finding” from “incident narrative” in every threat section.
 
@@ -960,6 +983,59 @@ Complete these under the existing controls above (source rationale: `research/so
 
 These tests assess the system as deployed. The framework's tabletop PASS does not substitute for running them.
 
+## December deployment checks
+
+Complete these under the existing controls above. They carry the playbook's "December extensions to existing controls" into the worksheet (source rationale: `research/sources/Landscape-Update-2026-12.md`). The rating consequences are framework judgments, not measured effectiveness. A row's consequence applies to the Section 3 rating of the control it names. The Section 3 criteria are the floor, and a row can only lower a rating.
+
+A lower rating raises the Appendix E residual, including a rating held down only by a test not yet run: a primary control at PARTIAL moves MITIGATION_FACTOR from 0.3 to 0.7, and AGENCY-DEF-1 at PARTIAL moves AGENCY_FACTOR from 1.0 to 1.5. Example: Chain A at base 20 with every primary control YES has residual 6 (LOW); with one primary control held at PARTIAL by a test not yet run it has residual 14 (HIGH). Where a control is held below YES only because a test has not been run, record two figures in Section 5.1: the residual as rated, and the residual if the pending tests passed. The difference is test debt, closed by running the tests. A path whose second figure is still HIGH or CRITICAL has a design gap that no test closes.
+
+**Decision where only tests are pending (owner decision, 2026-12-10).** Appendix E Step 4 applies to the residual as rated, with one exception. Where that figure is HIGH and the figure with the pending tests passed is MEDIUM or LOW, the decision is CONDITIONALLY ACCEPTABLE instead of NOT RECOMMENDED, on three conditions:
+- each pending test is entered in Section 5.3 with a date and a named owner, who may be outside the team;
+- the acceptance is recorded in Section 5.2 and signed by the signatories a HIGH risk requires;
+- NOT RECOMMENDED applies from the day a test fails or its date passes without a result.
+
+Where the residual as rated is CRITICAL there is no exception: the pending tests are run before deployment or production use. The exception covers pending tests only. A control rated PARTIAL or NO for any other reason is a design gap, and Step 4 applies to it unchanged. An untested control still does not receive YES.
+
+**Fitting these into a session.** The table has 31 rows. Each row starts with a trigger: skip a row whose trigger does not describe the deployment. For a row that applies, record the evidence the team already has. Do not run tests in the session. Enter each test not yet run in Section 5.3 as a remediation item, with who can run it, and rate the named control by the row's consequence until it has been run. Where the consequence does not cover an untested case, the control cannot receive YES for that path until the test has been run. The session with these rows is untimed (release manifest). By this framework's judgment, tests that need ML-security or penetration-testing skill are in the rows triggered by: a third-party model file with a chat template; a credited model-level defense, detector or guardrail; an inference server reachable from another network or serving more than one tenant; an MCP server operated by the organization; an enterprise assistant that takes input from a public entry point; and a model version change. The other rows' tests are configuration checks, fixture runs and negative tests an engineering team runs on its own systems.
+
+**Assessments completed under v1.12.** A v1.12 assessment remains a record of that version. Run one pass over the triggers below at the next scheduled review. Do it sooner, and revisit any risk acceptance signed for the path, where a trigger describes the deployment and the row concerns a path rated on in-the-wild evidence: packages, images or agent extensions installed from a registry or marketplace; agent configuration loaded from repositories, packages or download folders; a third-party MCP server or skill; or a gateway, router or relay between an agent and its provider (source note, section 4).
+
+| Trigger | Required assessment evidence | Rating consequence |
+|---|---|---|
+| Packages, wheels or container images are installed from a registry | SC-DEF-1: packages and images pinned by digest, with the digest in the AIBOM; no deployment from mutable tags; alerting on unexpected new versions; a clean-environment install of the pinned set that lists Python startup files (`*.pth`, `sitecustomize.py`) and install hooks not present in the reviewed source | Version-only pins or mutable tags: SC-DEF-1 PARTIAL at most. Valid build provenance alone earns no containment credit |
+| Agent or IDE extensions are installed from a marketplace, mirror or cache | SC-DEF-1: each extension pinned to a reviewed version; update path recorded | Unpinned or auto-updating extension: SC-DEF-1 PARTIAL at most |
+| A model repository's own Python can run (`trust_remote_code` or an equivalent) | SC-DEF-1 and SC-DEF-2: the repository code reviewed as code, or the setting disabled and shown to be honoured by the serving stack in use: load a fixture repository that carries its own code and confirm refusal (vLLM from 0.10.1 up to 0.18.0 ran such code despite `--trust-remote-code=False`, CVE-2026-27893) | Enabled without review: SC-DEF-1 PARTIAL at most; score the path as Supply Chain: malicious custom inference code |
+| Third-party model file with a chat template or other non-weight content | SC-DEF-1/SC-DEF-3: immutable revision pin; template diff on every update; trailing data rejected; template rendered with a benign and a trigger-style message | Section 3.3 SC-DEF-1 PARTIAL rule |
+| MCP server, agent tool or anything started by a command that resolves packages at launch | SC-DEF-1: full dependency set locked by hash | Section 3.3 SC-DEF-1 PARTIAL rule |
+| A hosted provider stores secrets, datasets, fine-tuned weights or shared traces | SC-DEF-1: the December additions to the hosted-provider checklist (Section 3.3) | Per-vendor retention statement only: SC-DEF-1 PARTIAL at most, and Appendix A 1.5 cannot be LOW |
+| Agent loads hooks, MCP entries, rules or instruction files from repositories, packages or download folders | SC-DEF-2, agent-configuration path: trust decision before load; those files reviewed as code; hooks, MCP configuration, provider base URL, sandbox mode and approval mode not writable by the agent or by unreviewed contributors, with an alert on change; credentials in agent tool configuration rotated after a developer-machine compromise; a fixture repository with a session-start hook and an MCP entry executes nothing before the trust decision | Section 3.3 SC-DEF-2 PARTIAL and NO rules |
+| Self-hosted inference engine or cluster manager | SC-DEF-2, administration path: administrative or operator API unreachable from the request path and separately authenticated; every administrative request authenticated, never by network position, loopback source or forwarded header; refusal tested from the request path | Reachable or position-trusting administrative API: SC-DEF-2 PARTIAL at most for that path |
+| Gateway, router or relay between an agent and its provider | RELAY-DEF-1 and DOS-DEF-1: inventory that includes base URLs set on developer machines; the patch schedule of an internet-facing service; administrative and test endpoints restricted; the full action authorized at the agent boundary, not a command prefix; spend and rate ceilings per provider key and per virtual key; provider keys in a workload-scoped secrets manager; no setup, administrative or uninitialized install reachable from the internet. Tests: a limited key is refused an administrative operation; a replayed response with altered tool-call arguments is rejected or re-authorized; the per-key ceiling cuts off | Section 3.7 RELAY-DEF-1 NO rule. Ceilings missing per key: DOS-DEF-1 PARTIAL at most |
+| Third-party MCP server or skill is admitted | SKILL-DEF-1: review of the artifact actually installed, including binaries, setup steps and anything its instructions tell the agent or the user to download or run; an approval that has a maximum lifetime and is re-validated on a change of tool name, schema, description or tool list, of the server's TLS certificate, or of the address its hostname resolves to | Section 3.7 SKILL-DEF-1 NO rule |
+| MCP client in use | MA-DEF-1/MA-DEF-3: SDK version that binds OAuth credentials to an explicitly configured issuer; tool descriptions and server metadata treated as untrusted planner input; credentials and approvals bound to every field that decides the destination; provenance and capability labels carried across agent boundaries; elicitation requests treated as untrusted and never used to collect credentials | Untested applicable boundaries cannot receive YES |
+| MCP server operated by the organization | MA-DEF-1/MA-DEF-3 and DET-DEF-1: token store isolated from tool execution; narrowest scopes; tool arguments validated as untrusted input, with no shell concatenation; logs in production monitoring; agent-written server code reviewed; no token issued to the server forwarded upstream; audience checked on received tokens; a local HTTP server bound to 127.0.0.1 with `Origin` and `Host` validated, and nothing bound to 0.0.0.0; authorization checked on every request, not by session identifier; message-size and recursion limits. Tests: each tool called with shell metacharacters and path traversal in every string argument; other users' tokens unreadable from the tool-execution context; a token issued for another audience refused; a cross-origin browser request to a local server refused | Untested, or tokens readable from tool execution: MA-DEF-3 cannot receive YES |
+| Agent can write a channel that a later session reads (memory tool, workspace files, shared documents, tickets, code comments), or memory is shared across users | MEM-DEF-1: scope covers every such channel; for shared memory, write authorization per author and reads partitioned by trust level; the user's verbatim authenticated instructions carried across compaction separately from the summary. Tests: memory tool disabled with a poisoned workspace file; one user's content retrieved in another user's session | Only the memory tool covered: MEM-DEF-1 PARTIAL at most |
+| A model-level defense, detector or guardrail is credited, or a fallback or routed model exists | PI-DEF-1/PI-DEF-3/CUA-DEF-1: evidence other than a static benchmark or a provider-reported rate; every model that can serve a request inventoried and assessed; security policy derived outside the model | Section 3.1 and 3.7 rules. A policy written by the agent is an alignment-based control |
+| Agent fetches files or HTTP responses | PI-DEF-4: the agent boundary refuses to send local credentials, prompts or tool lists because fetched content, including an error body, asks for them; tested with a fixture response | Untested: PI-DEF-4 cannot receive YES for that consumer |
+| A trajectory or activity monitor is credited | DET-DEF-3: the fraction of agent activity the monitor receives, by event type, including compaction, sub-agent start and resumed sessions; the monitored client cannot disable it; reasoning-trace text is not treated as evidence of intent; the monitor's source, its detection logs and the detail of its denial messages are not readable by the agent | Section 3.7 DET-DEF-3 rules |
+| A security setting of a serving stack, loader, gateway or interface is credited (trust flag, restricted loader, template gate, API-key check, sandbox attribute, SSRF guard) | SC-DEF-1: the component version recorded and checked against its advisories; a negative test of the setting in the deployed version, repeated after each upgrade | Untested in the deployed version: no credit for the setting, and SC-DEF-1 PARTIAL at most |
+| A component is archived or unmaintained, or an advisory lists no patched version | SC-DEF-1: maintenance status in the AIBOM; a replacement or isolation decision recorded; model references checked against the hub's current flags | No decision recorded: SC-DEF-1 PARTIAL at most |
+| An inference server, notebook or model-management API is reachable from another network, or serves more than one tenant | SC-DEF-2, administration path: authentication in place before exposure; the server's model list compared with the inventory; for shared serving, a test after each upgrade that one tenant cannot receive another's tokens, saved conversation state or cache timing | Reachable without authentication: SC-DEF-2 NO for that path. Isolation untested: SC-DEF-2 PARTIAL at most for that path |
+| A coding or desktop agent can edit files, load MCP configuration or be driven from another device or web session | SC-DEF-2, agent-configuration path: guards on hooks, MCP configuration and instruction files compare canonical paths (tested with a file-name variant); tool calls accepted only from the model's structured output (tested with tool-call markup in read content on every model that can serve); global instruction files monitored for change; remote-control and dispatch channels inventoried; destructive operations (force push, `reset --hard`, `DROP TABLE`) blocked, branch policies protected and commits signed | Any test not run: SC-DEF-2 PARTIAL at most for that path |
+| Approval prompts can be answered by a plugin, a remote service or a remote-control channel, or show text from a server | AGENCY-DEF-2: a reply cannot add, change or delete policy; rule authorship is recorded; server-supplied text is inert in approval and notification UI; tested with a reply that carries a rule deletion | A reply can change policy: AGENCY-DEF-2 PARTIAL at most |
+| A gateway accepts caller-supplied endpoints or credentials | RELAY-DEF-1: a caller-supplied endpoint or key does not enter shared routing; configuration endpoints restricted to administrators; tested with two keys | One caller can change another's routing: RELAY-DEF-1 cannot receive YES |
+| An MCP server over HTTP serves more than one client, or MCP inspection or debugging tools are used | MA-DEF-1/MA-DEF-3: one transport and server instance per client, or an SDK version that isolates them; inspection tools run with the isolation given to an untrusted server; tool descriptions reviewed at admission and on update | Untested applicable boundaries cannot receive YES |
+| Answers are grounded in open-web or user-generated content, or retrieval filters take values from a request or from the model | DATA-DEF-1: for consequential answers, sources restricted or weighted by reputation and provenance and shown to the user, with a content filter not counted as independent validation; filters built with bound parameters and the tenant condition enforced outside any supplied value; tested with an injected filter condition | Content filter only, or untested filters: DATA-DEF-1 PARTIAL at most |
+| Repository or web content reaches the model, an LLM judge gates an action, or an enterprise assistant takes input from a public entry point | PI-DEF-2, PI-DEF-3, PI-DEF-4: non-rendered text removed or marked before the model reads it; no user-editable or attacker-reachable field in a judge's policy context, and a judge is not the only barrier before a sensitive action; the assistant tested in its default configuration from each public entry point, including DNS egress and output URL redaction | A judge as the only barrier: rate the path as unprotected. Default configuration untested: PI-DEF-4 cannot receive YES for that consumer |
+| A human approval gates an action, or an agent can start an authorization grant | AGENCY-DEF-2: the approval is bound to the exact operation executed, with its parameters re-checked at execution; a grant the agent starts is checked against the user's task at the granting service; the assistant does not forward or send on instructions found in processed content; passwords, session secrets and tokens never enter the model's context, the agent carries out no multi-factor step, and a browser or computer-use agent runs in a dedicated profile; tested by changing workflow state after approval | Approval not bound to the executed operation: AGENCY-DEF-2 PARTIAL at most |
+| An agent's tool calls can reach a consequential action (send, pay, delete, change configuration, disclose) | AGENCY-DEF-1: state whether a policy hook, broker or gateway decides which tool calls run. If one is credited: it denies or escalates on its own error, timeout or outage; every path to a consequential action, including sub-agents and background jobs, is listed and shown to pass through it; tool-call JSON with a duplicated member name is rejected before validation (tests: the policy service made unreachable; a duplicated-key tool call). Record in Section 5.3, as a design finding, any single agent that reads untrusted input, reaches sensitive data and can send externally or change state | Enforcement point that fails open, is bypassed on some path or is untested: no credit; rate AGENCY-DEF-1 on its Section 3 criteria as if it were absent. Having one never lowers the rating. The design finding has no rating consequence (already scored through Chain A) |
+| Tool returns stay in context across turns | DOS-DEF-1: a cap on the size of a retained tool return and on context growth per session; an alert on input growth without new user turns | No cap: DOS-DEF-1 PARTIAL at most |
+| The organization serves a proprietary or fine-tuned model to outside accounts | DET-DEF-2 and DOS-DEF-1: cross-account monitoring for extraction patterns; reasoning traces not returned unless needed; protected reasoning not replayable across conversations | Per-account limits only: DET-DEF-2 PARTIAL at most. Score Model Extraction on its elevated row (9), or on the base row (6) if the team records why a copy of the model would give a copier little advantage (basis of the elevated row: `risk-matrix.md`, December notes) |
+| A prompt crosses more than one party (router, provider, sub-processor), a provider claims confidential computing, or a model version changes | SC-DEF-1 hosted-provider checklist: retention and privacy settings verified per hop; attestation verified on the request path for every backend; third-party scripts in a hosted chat front end known. PI-DEF-1, with the result recorded under SC-GAP-1 (the playbook's SC-DEF-4; recorded, not rated): behavioural, jailbreak and injection tests repeated on the serving hardware and runtime at every model version change | Settings verified for the first hop only: SC-DEF-1 PARTIAL at most, and Appendix A 1.5 cannot be LOW. Retests not repeated after a model version change: PI-DEF-1 cannot receive YES for that version |
+| A CI or automation workflow runs an agent on content outsiders can submit | SC-DEF-2: the workflow's agent holds no secrets and no publish rights; commits by coding agents are scanned for credentials | Otherwise: SC-DEF-2 PARTIAL at most for that path |
+
+These checks assess the system as deployed. A tabletop PASS does not substitute for running them.
+
 ## Research integration assessment gates
 
 Source and limitations: `research/sources/Latest-Development-Integration-2026-09-19.md`. Apply these under the existing control IDs; record evidence, owner and residual decision for every applicable row.
@@ -974,6 +1050,6 @@ Source and limitations: `research/sources/Latest-Development-Integration-2026-09
 
 Use PARTIAL for implemented boundaries with incomplete applicable validation, NO for demonstrated failure or absent enforcement, and N/A only for an absent surface with a recorded reason. Unknown implementation earns no assumed preventive credit. Preserve independently demonstrated infrastructure controls; distinguish their effect from changed model behavior. These are deployment verification requirements, not results from the tabletop suite.
 
-**Last updated:** 2026-09-19 (v1.12 — research integration)
-**Next review:** 2026-10-15 or after a material deployment change
-**Part of:** LLM Threat Modeling Framework v1.12 (see release-manifest.md)
+**Last updated:** 2026-12-10 (v1.13 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change
+**Part of:** LLM Threat Modeling Framework v1.13 (see release-manifest.md)

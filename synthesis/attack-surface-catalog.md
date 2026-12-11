@@ -1,7 +1,7 @@
 # LLM Threat Modeling — Attack Surface Catalog
 
-**Version:** 1.7 (September research integration)
-**Date:** 2026-09-19
+**Version:** 1.8 (December evidence update)
+**Date:** 2026-12-10
 **Status:** Living document — re-evaluate when adding new integrations, protocols, or deployment modes
 
 ---
@@ -380,8 +380,8 @@ Confirm which surfaces are present in your deployment:
 | **Skill retrieval / planner selection** | Semantic search and planning path that selects reusable skills | T03-SKILL retrieval manipulation; planner deception; capability substitution | Cat 3, Cat 9 | Deployment-specific; malicious skill distribution is confirmed, not every subtype |
 | **Skill evolution channel** | Updates, dependency changes, or post-install metadata changes | T03-SKILL rug pull; delayed malicious behavior; permission creep | Cat 3 | Deployment-specific; malicious skill distribution is confirmed, not every subtype |
 | **Inter-agent identity claim** | Identity and privilege metadata attached to agent messages | T09-IDENTITY trust escalation; confused deputy; privilege inflation | Cat 9 | MEDIUM; elevate impact when claims authorize sensitive actions |
-| **Computer-use visual field** | Rendered UI, viewport, DOM/accessibility tree, and off-screen elements | T10-CUA visual prompt injection; deceptive clicks; approval laundering | Cat 10, Cat 12 | Deployment-specific; malicious skill distribution is confirmed, not every subtype |
-| **LLM response relay / router** | BYOK proxy, gateway, model router, or response-transforming middleware | T11-RELAY post-alignment response forgery; tool-call field tampering | Cat 11 | MEDIUM and provisional pending independent replication |
+| **Computer-use visual field** | Rendered UI, viewport, DOM/accessibility tree, and off-screen elements | T10-CUA visual prompt injection; deceptive clicks; approval laundering | Cat 10, Cat 12 | Deployment-specific; lab results from more than one group (3/5), no in-wild case documented |
+| **LLM response relay / router** | BYOK proxy, gateway, model router, or response-transforming middleware | T11-RELAY post-alignment response forgery; tool-call field tampering | Cat 11 | MEDIUM (base 8; 12 with an unvetted third-party relay); evidence 4/5 |
 | **Representation boundary** | Conversion between binary, text, code, metadata, records, and evidence | T10-REPRESENTATION data interpreted as instructions or non-independent evidence | Cat 10, Cat 11 | LOW/MEDIUM; monitor and test the assessed pipeline |
 
 ### Checklist additions
@@ -406,8 +406,12 @@ Add the following to the deployment surface verification checklist:
 | Build scanner, package loader and startup hook | Supplier/build authority into runtime code and production credentials | SC-DEF-1, SC-DEF-2 |
 | Sandbox binary, policy and approval configuration | Workload-writable paths versus enforcement assets, including symlinks | SC-DEF-2, AGENCY-DEF-1 |
 | Shared artifact store and execution logs | Implicit agent communication; actor-controlled evidence versus independent records | MA-DEF-1, DET-DEF-3 |
+| Agent configuration: session hooks, MCP server entries, rules and instruction files, editor tasks (added December 2026) | Content of a repository, package or web-writable folder versus code the agent executes at start | SC-DEF-2, SKILL-DEF-1 |
+| Model-file non-weight content: chat template, tokenizer configuration, trailing bytes (added December 2026) | Third-party model repository versus instructions inserted into every prompt | SC-DEF-1, SC-DEF-3 |
+| AI gateway and inference-engine administrative API (added December 2026) | Customer request path and limited keys versus administrative operations | RELAY-DEF-1, SC-DEF-2, DOS-DEF-1 |
+| Fallback and routed models (added December 2026) | Controls verified on the primary model versus the model that actually serves the request | PI-DEF-1, AGENCY-DEF-1 |
 
-Evidence and publication/event distinctions: `research/sources/Landscape-Update-2026-09.md`. Presence of MCP alone does not imply CRITICAL risk; triage labels above require an exposed path and assessed impact.
+Evidence and publication/event distinctions: `research/sources/Landscape-Update-2026-09.md`; December rows: `research/sources/Landscape-Update-2026-12.md`. Presence of MCP alone does not imply CRITICAL risk; triage labels above require an exposed path and assessed impact.
 
 ## Research integration boundary inventory
 
@@ -421,6 +425,6 @@ Evidence and publication/event distinctions: `research/sources/Landscape-Update-
 
 These are extensions of existing surfaces. Source: `research/sources/Latest-Development-Integration-2026-09-19.md`; claims about lab demonstrations, endogenous behavior and provider configuration must retain their prerequisites and evidence limits.
 
-**Last updated:** 2026-09-19 (v1.7 — research integration)
-**Next review:** 2026-10-15 or after a material deployment change
-**Part of:** LLM Threat Modeling Framework v1.12 (see release-manifest.md)
+**Last updated:** 2026-12-10 (v1.8 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change
+**Part of:** LLM Threat Modeling Framework v1.13 (see release-manifest.md)

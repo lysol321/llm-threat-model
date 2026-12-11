@@ -3,7 +3,7 @@
 ## Source Details
 - **Type:** Threat intelligence framework
 - **URL:** https://atlas.mitre.org/
-- **Coverage:** 14 tactics (Reconnaissance through Impact), 80+ techniques (`AML.T####`) targeting AI/ML systems (counts per atlas.mitre.org; evolve per release — verify against the live matrix; see wiki `threat-model/mitre-atlas-mapping`)
+- **Coverage:** 16 tactics, 137 techniques and 98 sub-techniques (`AML.T####`) as of data release v2026.11 (2026-11-27; earlier versions of this note said 14 tactics and 80+ techniques) targeting AI/ML systems (counts per the mitre-atlas/atlas-data release notes; evolve per release — verify against the live matrix; see wiki `threat-model/mitre-atlas-mapping`)
 - **Confidence:** High
 
 ## Key Claims

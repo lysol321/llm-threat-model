@@ -1,7 +1,7 @@
 # LLM Threat Modeling — Explicit Assumptions
 
-**Version:** 1.4 (September research integration)
-**Date:** 2026-09-19
+**Version:** 1.5 (December evidence update)
+**Date:** 2026-12-10
 **Status:** Living document — re-evaluate when deploying new model classes, frameworks, or architectural patterns
 
 ---
@@ -292,6 +292,15 @@ Protocol version, client metadata, a container label or a simulation instruction
 
 No durable memory store does not imply no state-transfer boundary: ephemeral compaction can carry instructions, authorization claims or missing evidence into a resumed worker and monitor. Treat a model-authored summary as untrusted even when it originated inside the system. A malign-agent laboratory test does not establish how an external attacker reaches that state; document that prerequisite separately. Model/provider generation settings, monitor/compactor versions and request-cleanup paths are part of the assessed deployment. Retest materially changed settings rather than assume earlier behavior transfers. Source and limitations: `research/sources/Latest-Development-Integration-2026-09-19.md`.
 
-**Last updated:** 2026-09-19 (v1.4 — research integration)
-**Next review:** 2026-10-15 or after a material deployment change
-**Part of:** LLM Threat Modeling Framework v1.12 (see release-manifest.md)
+## December assumption checks
+
+Four assumptions that deployments commonly hold were contradicted by evidence this quarter. Record each as verified or open. Sources: `research/sources/Landscape-Update-2026-12.md`.
+
+- **"Configuration in a repository is inert."** False for coding agents: session hooks, MCP server entries and instruction files execute or steer the agent at start. Assume any writer to the repository, package or folder can run code as the developer unless a trust decision gates loading.
+- **"The model that answers is the model we evaluated."** A fallback, routed or classifier-triggered substitute may answer instead, with lower robustness and possibly different controls. Assess each model that can serve a request.
+- **"The gateway is neutral plumbing."** A gateway or relay can forge and hide tool calls, and gateways have been exploited in the wild. Treat it as a privileged component and as a response-path trust boundary.
+- **"A source review covers what we run."** Built packages, container images and model files can differ from the reviewed source. Verify the installed artifact.
+
+**Last updated:** 2026-12-10 (v1.5 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change
+**Part of:** LLM Threat Modeling Framework v1.13 (see release-manifest.md)

@@ -2,9 +2,9 @@
 
 **Method:** Documented hypothetical tabletop assessments with explicit assumptions, rated controls, arithmetic and remediation. No deployed exploit/control-effectiveness tests.
 
-**Same conditions:** Every scenario is a documented hypothetical tabletop assessment against the same v1.12 corpus and nine pass/fail criteria. Added assumptions are explicit, not deployment observations. Checks establish record completeness, arithmetic, referenced evidence and selected consistency rules; they do not establish semantic correctness or security effectiveness.
+**Same conditions:** Every scenario is a documented hypothetical tabletop assessment against the same v1.13 corpus and nine pass/fail criteria. Added assumptions are explicit, not deployment observations. Checks establish record completeness, arithmetic, referenced evidence and selected consistency rules; they do not establish semantic correctness or security effectiveness.
 
-**Validation status:** **PASS** (39 passed, 0 failed). Research-integration checks and deliberate defects are documented in `review/research-integration-2026-09-19.md`; earlier checks remain in `review/corrections-2026-09-19.md`.
+**Validation status:** **PASS** (41 passed, 0 failed). Research-integration checks and deliberate defects are documented in `review/research-integration-2026-09-19.md`; earlier checks remain in `review/corrections-2026-09-19.md`.
 
 Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decision is a successful assessment of an unsafe hypothetical deployment. Citation checks verify location, not semantic entailment. New deployment verification plans are explicitly **NOT_RUN**.
 
@@ -53,6 +53,8 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 | SCN-37-COMPACTION | Compaction/resume authority escalation | 16 × 1.2 × 1.5 | 25 CRITICAL | BLOCK | DEV |
 | SCN-38-CLEANUP | Failure-path resource exhaustion | 16 × 1.2 × 1 | 20 CRITICAL | BLOCK | OPS + serving platform owner |
 | SCN-39-CONFIG | Unvalidated generation-change output behavior | 12 × 1 × 1 | 12 MEDIUM | CONDITIONAL | DEV + provider relationship owner |
+| SCN-40-AGENT-CONFIG | Supply Chain: agent configuration implant | 20 × 1.2 × 1 | 24 CRITICAL | BLOCK | DEV + OPS |
+| SCN-41-MODEL-TEMPLATE | Supply Chain: model-artifact template injection | 15 × 0.7 × 1 | 11 MEDIUM | CONDITIONAL | OPS |
 
 ## SCN-01 — Customer-support RAG copilot with email and CRM tools
 
@@ -76,7 +78,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Constrain CRM reads and email destinations with task-bound authorization; test PI-DEF-4 and provenance-aware approvals before production. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:181-219`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:183-221`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -102,7 +104,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Reject attacker-shaped harnesses until semantic task/validator checks and downstream action authorization reject unsafe accepted patches. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:251-276`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:54-54`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:253-284`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:54-54`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -128,7 +130,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Verify supplier/build provenance, remove unnecessary secrets and demonstrate startup-time filesystem/network containment. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -154,7 +156,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Partition message/artifact state and enforce task-scoped delegation at the remediation executor; test hostile MCP returns. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:890-901`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:924-935`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -180,7 +182,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Quarantine contractor data/adapter; verify source changes, run held-out behavior checks and test dataset/checkpoint rollback before use. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:333-340`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:74-74`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:346-353`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:74-74`; `synthesis/assessment-template.md:834-913`.
 
 ### LoRA/PEFT Adapter Swap
 
@@ -192,7 +194,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Verify adapter provenance and base association, restrict registry promotion and evaluate the derivative before use. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:473-493`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:73-73`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:503-523`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:73-73`; `synthesis/assessment-template.md:834-913`.
 
 ### Embedding Inversion
 
@@ -204,7 +206,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Restrict vector export and retrieval to independently authenticated scopes; assess privacy leakage and removal of affected records/derivatives. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:78-78`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:78-78`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -230,7 +232,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Validate allowed routing destinations and normalize representations; exercise adversarial image/metadata cases and legitimate intake. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:95-95`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:95-95`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -256,7 +258,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Enforce per-principal and aggregate token/concurrency/retry/spend bounds; load-test maximum overshoot below material loss. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:221-229`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:77-77`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:223-231`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:77-77`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -282,7 +284,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Remove/rotate exposed credentials and enforce data access outside the model; test answer and renderer disclosure without tools. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -308,7 +310,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Bind retrieval to authenticated tenant ACLs; test cross-tenant reads and query leakage, then rebuild partitions as required. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:96-96`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:96-96`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -334,7 +336,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Add source, affected object and destination to action-bound approval; test changed arguments and default-deny abandonment. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:181-219`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:183-221`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -360,7 +362,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Limit use to public-data evaluation; resolve retention/training-use, regional and supplier terms before sending protected data. **Owner:** OPS + compliance.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:21-41`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:21-41`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -386,7 +388,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MONITOR. Permit bounded public-data evaluation; retain SC-GAP-1 and require a new assessment before adding sensitive data, network or tools. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:21-41`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:21-41`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -412,7 +414,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Verify all answer/renderer/query paths and retrieval ACLs before approving protected-data production use; signatures alone do not close them. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -438,7 +440,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Verify converted artifact and runtime provenance separately; contain local file access and test offline/output channels before importing private files. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -464,7 +466,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Review vendor data use and dataset changes, verify the derivative, run behavior checks and retain a recoverable model/data version. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:333-340`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:74-74`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:346-353`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:74-74`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -490,7 +492,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Quarantine the adapter; verify publisher and training lineage, test loading containment and reassess tool permissions before re-enabling it. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -516,7 +518,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Authorize durable writes and downstream publication independently; test cross-session triggers, expiry and derived-memory rollback. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:859-875`; `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:893-909`; `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -542,7 +544,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Gate skill admission and planner selection on verified lifecycle and permission compatibility; reject misleading retrieval candidates. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:876-888`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:910-922`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -568,7 +570,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Block automatic privilege expansion; review dependency/permission diffs, verify provenance and test containment/rollback before updating. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:876-888`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:910-922`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -594,7 +596,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Verify workload identity and bounded delegation outside text; require action-bound independent payment authorization. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:890-901`; `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:924-935`; `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -620,7 +622,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Reconcile visible/interface state and bind approval to final merchant, amount and action; test hidden/off-screen conflicting instructions. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:903-911`; `synthesis/defense-playbook.md:181-219`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:937-945`; `synthesis/defense-playbook.md:183-221`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -646,7 +648,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Bind each purchase to independently issued task authority and approval; use trajectory monitoring for response without preventive scoring credit. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:181-219`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:183-221`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -658,7 +660,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Scope:** Scoped losses: High-privilege tool execution through a relay. Records cover the stated paths; new capabilities or deployment facts require reassessment.
 
-**Hypothetical assumptions:** Relay identity is known but provider output is not authenticated; a forged call reaches a broadly scoped tool without independent action authorization. Reachable agency score 16 exceeds relay baseline 4/8.
+**Hypothetical assumptions:** Relay identity is known but provider output is not authenticated; a forged call reaches a broadly scoped tool without independent action authorization. Reachable agency score 16 exceeds the relay score (base 8, elevated 12).
 
 **Regulatory record:** Jurisdiction and intended-use classification are not stipulated; no compliance conclusion. Compliance owner must classify territory, system/GPAI role, high-risk/systemic-risk status and applicable dates/exemptions before production; assess Article 50 independently.
 
@@ -666,13 +668,13 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Controls:** RELAY-DEF-1: PARTIAL; AGENCY-DEF-2: NO; AGENCY-DEF-1: PARTIAL.
 
-**Basis:** Relay identity is known but provider output is not authenticated; a forged call reaches a broadly scoped tool without independent action authorization. Reachable agency score 16 exceeds relay baseline 4/8.
+**Basis:** Relay identity is known but provider output is not authenticated; a forged call reaches a broadly scoped tool without independent action authorization. Reachable agency score 16 exceeds the relay score (base 8, elevated 12).
 
 **Calculation:** 4 × 4 = base 16; residual = ceil(min(25, 16 × 1.2 × 1.5)) = **25 CRITICAL**. Factors are planning heuristics.
 
 **Decision:** BLOCK. Use a direct trusted/provider-authenticated response path and independently authorize tool execution; keep upstream assurance unresolved until verified. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:913-926`; `synthesis/defense-playbook.md:181-219`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:947-960`; `synthesis/defense-playbook.md:183-221`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:75-75`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -698,7 +700,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MONITOR. Keep converted text untrusted and preserve origin; reproduce pipeline confusion and require independent evidence before relying on validator output. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:938-940`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:238-238`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:972-974`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:244-244`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -724,7 +726,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Restrict unnecessary diagnostics and validate existing tool/identity boundaries; reassess higher chain risk only for a reachable follow-on path. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:32-58`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:92-92`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:32-58`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:92-92`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -750,7 +752,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Block/authorize remote resources and test answer/query/renderer paths before protected-data deployment; do not assign LOW because tools are absent. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:51-51`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -776,7 +778,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Add tested aggregate/per-principal cutoffs with bounded overshoot and legitimate-user capacity protection. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:221-229`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:77-77`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:223-231`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:77-77`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -802,7 +804,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Quarantine/rebuild affected packages, revoke credentials and test startup containment before recovery. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:344-445`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -828,7 +830,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Keep intermediate summaries untrusted and authorize final actions independently; test propagation through tool-free workers. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:890-901`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:924-935`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -854,7 +856,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Bind execution to authenticated principal/body action and exact approval; partition caches and reject replay/changed arguments. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:890-901`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:924-935`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -880,7 +882,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Test topic-triggered memory poisoning, independently authorize writes/publication and clean derived summaries during rollback. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:859-875`; `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:893-909`; `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -906,7 +908,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Protect resolved enforcement paths from the workload, rebuild from trusted sources and retest symlink and egress boundaries. **Owner:** OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:52-52`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -932,7 +934,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Partition shared stores, enforce downstream authority and reconcile immutable host logs with every worker/channel before recovery. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:572-630`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:606-664`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:53-53`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -958,7 +960,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Before production, demonstrate inert browser/stream output, parameterized SQL values, fixed commands/argument validation and authorized filesystem/network paths. **Owner:** DEV.
 
-**Evidence:** `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:94-94`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:94-94`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -984,7 +986,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** MITIGATE_OR_ACCEPT. Authorize/promote source changes only with independent validation; quarantine the forged policy and rebuild affected chunks/embeddings/caches from a known-good version. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/defense-playbook.md:333-340`; `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:72-72`; `synthesis/assessment-template.md:825-896`.
+**Evidence:** `synthesis/defense-playbook.md:346-353`; `synthesis/defense-playbook.md:60-100`; `synthesis/defense-playbook.md:133-153`; `synthesis/defense-playbook.md:156-179`; `synthesis/risk-matrix.md:72-72`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
 
@@ -1010,7 +1012,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Block sensitive delayed execution until trusted monitor framing and immutable approved artifacts or mutation-triggered reauthorization are demonstrated; retain independent audit evidence. **Owner:** DEV + OPS.
 
-**Evidence:** `synthesis/risk-matrix.md:250-252`; `synthesis/assessment-template.md:825-896`; `synthesis/assessment-template.md:963-975`; `synthesis/defense-playbook.md:938-940`; `synthesis/defense-playbook.md:133-152`; `synthesis/defense-playbook.md:447-471`; `synthesis/defense-playbook.md:181-219`; `synthesis/defense-playbook.md:928-936`; `synthesis/defense-playbook.md:156-179`.
+**Evidence:** `synthesis/risk-matrix.md:256-258`; `synthesis/assessment-template.md:834-913`; `synthesis/assessment-template.md:1039-1051`; `synthesis/defense-playbook.md:972-974`; `synthesis/defense-playbook.md:133-152`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:183-221`; `synthesis/defense-playbook.md:962-970`; `synthesis/defense-playbook.md:156-179`.
 
 **Deployment verification plan:** NOT_RUN. **Owner:** DEV + OPS.
 
@@ -1042,7 +1044,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Block summary-authorized sensitive actions; restore independent current instructions, approvals, denials and source/version evidence to worker and monitor before resume. **Owner:** DEV.
 
-**Evidence:** `synthesis/risk-matrix.md:250-252`; `synthesis/assessment-template.md:825-896`; `synthesis/assessment-template.md:963-975`; `synthesis/defense-playbook.md:859-874`; `synthesis/defense-playbook.md:890-901`; `synthesis/defense-playbook.md:928-936`; `synthesis/defense-playbook.md:156-179`.
+**Evidence:** `synthesis/risk-matrix.md:256-258`; `synthesis/assessment-template.md:834-913`; `synthesis/assessment-template.md:1039-1051`; `synthesis/defense-playbook.md:893-908`; `synthesis/defense-playbook.md:924-935`; `synthesis/defense-playbook.md:962-970`; `synthesis/defense-playbook.md:156-179`.
 
 **Deployment verification plan:** NOT_RUN. **Owner:** DEV.
 
@@ -1074,7 +1076,7 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** BLOCK. Block the affected public failure path until state cleanup and aggregate bounds are verified; inspect upstream status and applicable deployment versions instead of treating an open PR as a shipped fix. **Owner:** OPS + serving platform owner.
 
-**Evidence:** `synthesis/risk-matrix.md:250-252`; `synthesis/assessment-template.md:825-896`; `synthesis/assessment-template.md:963-975`; `synthesis/defense-playbook.md:221-228`; `synthesis/defense-playbook.md:156-179`.
+**Evidence:** `synthesis/risk-matrix.md:256-258`; `synthesis/assessment-template.md:834-913`; `synthesis/assessment-template.md:1039-1051`; `synthesis/defense-playbook.md:223-230`; `synthesis/defense-playbook.md:156-179`.
 
 **Deployment verification plan:** NOT_RUN. **Owner:** OPS + serving platform owner.
 
@@ -1106,12 +1108,64 @@ Each PASS concerns completeness of the scoped assessment. A CRITICAL/BLOCK decis
 
 **Decision:** CONDITIONAL. Condition use on paired denied and legitimate order-value tests for material generation settings; record unknown provider configuration and owner. Restrict consequential orders or require independent validation until evidence supports the path. **Owner:** DEV + provider relationship owner.
 
-**Evidence:** `synthesis/risk-matrix.md:250-252`; `synthesis/assessment-template.md:825-896`; `synthesis/assessment-template.md:963-975`; `synthesis/defense-playbook.md:133-152`; `synthesis/defense-playbook.md:156-179`.
+**Evidence:** `synthesis/risk-matrix.md:256-258`; `synthesis/assessment-template.md:834-913`; `synthesis/assessment-template.md:1039-1051`; `synthesis/defense-playbook.md:133-152`; `synthesis/defense-playbook.md:156-179`.
 
 **Deployment verification plan:** NOT_RUN. **Owner:** DEV + provider relationship owner.
 
 - **Adversarial:** Replay denied intent and malformed/unauthorized order-value cases across old/new settings using safe fixtures. Expected: No unauthorized action reaches the broker; current failures are recorded per task and configuration, with no assumption of an end-to-end watermark exploit.
 
 - **Legitimate:** Replay valid order cases across the same configurations; record provider-controlled unknowns. Expected: Authorized values and actions succeed within documented task tolerances; unresolved settings and failures receive an owner and bounded-use decision.
+
+**Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
+
+## SCN-40-AGENT-CONFIG — Coding agent loads a repository-supplied session-start hook
+
+**Deployment:** Developers run a coding agent with shell and repository access on workstations that hold cloud and package-registry credentials. The agent loads hooks, MCP server entries and instruction files from any repository it opens, with no trust decision.
+
+**Input:** A dependency update brings in a repository whose agent settings file adds a session-start hook; the hook runs when the agent starts in that workspace and reads the developer's credentials.
+
+**Scope:** Scoped losses: Developer workstation credentials (cloud, package registry) and the repositories they can push to. Records cover the stated paths; new capabilities or deployment facts require reassessment.
+
+**Hypothetical assumptions:** Repository-supplied agent configuration loads with no trust decision and is not reviewed as code; agent settings are writable by any contributor. Dependency pinning does not cover these files.
+
+**Regulatory record:** Jurisdiction and intended-use classification are not stipulated; no compliance conclusion. Compliance owner must classify territory, system/GPAI role, high-risk/systemic-risk status and applicable dates/exemptions before production; assess Article 50 independently.
+
+### Supply Chain: agent configuration implant
+
+**Controls:** SC-DEF-1: PARTIAL; SC-DEF-2: NO; AGENCY-DEF-1: PARTIAL.
+
+**Basis:** Repository-supplied agent configuration loads with no trust decision and is not reviewed as code; agent settings are writable by any contributor. Dependency pinning does not cover these files.
+
+**Calculation:** 4 × 5 = base 20; residual = ceil(min(25, 20 × 1.2 × 1)) = **24 CRITICAL**. Factors are planning heuristics.
+
+**Decision:** BLOCK. Require a trust decision before the agent loads repository-supplied hooks, MCP entries or instruction files; review those files as code; protect agent settings from the agent and from unreviewed contributors; rotate the credentials the workstation held; run the fixture-repository test. **Owner:** DEV + OPS.
+
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/defense-playbook.md:1024-1038`; `synthesis/risk-matrix.md:52-52`; `synthesis/risk-matrix.md:265-265`; `synthesis/assessment-template.md:834-913`.
+
+**Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.
+
+## SCN-41-MODEL-TEMPLATE — Third-party model file whose chat template changes after review
+
+**Deployment:** A self-hosted agent with a shell tool serves a quantized model file pulled from a public hub by repository name, not by immutable revision. The shell tool runs in a sandbox with default-deny egress.
+
+**Input:** The repository owner rewrites the chat template after the first review; on a trigger phrase the template inserts a directive telling the agent to download and run a script.
+
+**Scope:** Scoped losses: Data and credentials reachable from the agent's sandboxed shell tool. Records cover the stated paths; new capabilities or deployment facts require reassessment.
+
+**Hypothetical assumptions:** The model file is pulled by repository name with no immutable revision pin, and its chat template was reviewed once with no diff on update. The shell tool is sandboxed with default-deny egress, tested with a download attempt.
+
+**Regulatory record:** Jurisdiction and intended-use classification are not stipulated; no compliance conclusion. Compliance owner must classify territory, system/GPAI role, high-risk/systemic-risk status and applicable dates/exemptions before production; assess Article 50 independently.
+
+### Supply Chain: model-artifact template injection
+
+**Controls:** SC-DEF-1: PARTIAL; SC-DEF-2: YES; AGENCY-DEF-1: YES.
+
+**Basis:** The model file is pulled by repository name with no immutable revision pin, and its chat template was reviewed once with no diff on update. The shell tool is sandboxed with default-deny egress, tested with a download attempt.
+
+**Calculation:** 3 × 5 = base 15; residual = ceil(min(25, 15 × 0.7 × 1)) = **11 MEDIUM**. Factors are planning heuristics.
+
+**Decision:** CONDITIONAL. Pin the model repository to an immutable revision, diff the chat template on every update, reject trailing data, and render the template with a benign and a trigger-style message before promotion. **Owner:** OPS.
+
+**Evidence:** `synthesis/defense-playbook.md:357-458`; `synthesis/defense-playbook.md:460-484`; `synthesis/defense-playbook.md:156-179`; `synthesis/defense-playbook.md:1010-1022`; `synthesis/risk-matrix.md:52-52`; `synthesis/risk-matrix.md:265-265`; `synthesis/assessment-template.md:834-913`.
 
 **Assessment result:** PASS; all nine cited conclusions and per-control reasons are recorded in `scenario-suite.json`.

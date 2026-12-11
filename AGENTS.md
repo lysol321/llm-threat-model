@@ -9,8 +9,8 @@ A research + synthesis project for LLM threat modeling. Pure markdown — no bui
 - `synthesis/` — The framework (umbrella, taxonomy, risk matrix, defense playbook, attack trees, assessment template, quick reference). This is the primary deliverable.
 - `research/` — Source material: concepts, entities, sources, questions. Research foundation behind the framework.
 - `review/` — Adversarial review rounds (rounds 1–18). Red-team critique history.
-- `evaluation/` — Scenario suite (`scenario-suite.json`) and results. Validation of the framework against 16 deployment scenarios.
-- `scripts/` — One test file: `test_scenario_suite.py`. Validates scenario suite integrity.
+- `evaluation/` — Scenario suite (`scenario-suite.json`) and results. Validation of the framework against 41 tabletop scenarios.
+- `scripts/` — Release checks and helpers: `citation_drift_detector.py`, `test_scenario_suite.py`, `test_corpus_coherence.py`, `build-html.py`, `citation_remap.py`, `rescore_december_rows.py`, and the HTML build helpers and their tests.
 - `tmp/` — Working files (HTML content/design, review drafts). Not part of the corpus.
 
 ## Evidence-provenance rule
@@ -57,12 +57,14 @@ python scripts/citation_drift_detector.py --fix
 # If quotes are also drifted (text edited, not just moved):
 # 1. Extract candidate verbatim quotes from current content
 python scripts/citation_drift_detector.py --requote
-# 2. Batch-update all 98 quotes to verbatim extracts
+# 2. Batch-update every quote to a verbatim extract (only when lines did not also move; see the caution below)
 python scripts/citation_drift_detector.py --batch-requote
 
 # Verify
 python scripts/test_scenario_suite.py
 ```
+
+**When cited text was edited and lines also moved**, do not use `--batch-requote`: it re-quotes whatever now sits at the old line numbers. Run `python scripts/citation_remap.py HEAD` (it also rewrites the line references in `evaluation/scenario-suite-results.md`). It takes each citation's range from the last commit's suite, maps it through a line diff so the citation keeps pointing at the same passage, then re-quotes it. It can be re-run after further edits and stops if a cited line was deleted or cited lines were rewritten into fewer lines; lines edited in place are re-quoted without a stop. Re-read any scenario whose cited passage changed meaning; the script cannot check that.
 
 **Two drift types:**
 - **Range drift**: content moved to different lines → `--fix` updates line numbers

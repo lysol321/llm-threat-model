@@ -130,7 +130,7 @@ Verified from arXiv metadata and HTML:
 
 ### Evidence update — 2026-10-26 scan
 
-Scan window: after the 2026-09-19 review, plus one earlier independent paper the corpus had not cited. The rating stays at **2/5**. No field incident is attributed to ISC or to validator-harness abuse.
+Scan window: after the 2026-09-19 review, plus one earlier independent paper the corpus had not cited. The rating stays at **2/5**. (December 2026, v1.13: raised to 3/5. The governing scale places results from multiple independent labs at 3/5, and the replication below is one; see `research/sources/Landscape-Update-2026-12.md`, section 4.) No field incident is attributed to ISC or to validator-harness abuse.
 
 **Independent controlled replication**
 

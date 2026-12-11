@@ -1,5 +1,7 @@
 # OWASP Top 10 for LLM Applications (2025)
 
+> **Edition note (2026-12-10):** This page describes the 2025 edition and its IDs. The 2026 edition (resource page dated 2026-08-03) renumbers the list: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency, LLM04 Supply Chain, LLM05 Data and Model Poisoning, LLM06 Unbounded Consumption, LLM07 Misinformation, LLM08 Hidden Context Exposure, LLM09 Vector and Embedding Weaknesses, LLM10 Improper Output Handling. See `research/sources/Landscape-Update-2026-12.md` (F01).
+
 ## Overview
 OWASP's GenAI Security Project maintains the definitive Top 10 vulnerability list for LLM applications. The 2025 edition identifies the most critical security risks across the full LLM application lifecycle: development, deployment, and operation.
 
@@ -51,17 +53,18 @@ The system prompt (instructions, guardrails, context) is exposed to attackers th
 ### LLM08:2025 — Vector and Embedding Weaknesses
 Security risks arising from how embeddings are generated, stored, and retrieved. Includes embedding inversion attacks, retrieval manipulation, and similarity search exploits.
 
-### LLM09:2025 — Model Denial of Service
-Intentional resource exhaustion of LLM systems through specially crafted inputs. Particularly relevant for pay-per-token cloud LLM APIs.
+### LLM09:2025 — Misinformation
+False or misleading output that appears credible. Covers hallucination, bias carried from training data, and over-reliance by users who do not check the output.
 
-### LLM10:2025 — Weighted Compromise / Installation End Use
-Attacks on the complete model installation lifecycle — from initial download through deployment to operational use. Includes compromised model weights, tampered inference engines, and manipulated deployment configurations.
+### LLM10:2025 — Unbounded Consumption
+Excessive and uncontrolled inference. Covers denial of service, denial of wallet on pay-per-use services, and model theft by cloning through high-volume queries.
 
 ## Notable Changes from 2023/24 to 2025
 - LLM01 (Prompt Injection) remains #1 — still the most exploited vector
 - Excessive Agency (LLM06) elevated in importance due to agentic AI rise
 - Supply Chain (LLM03) split from Model Poisoning (LLM04) to clarify distinct risk categories
-- New entry: Weighted Compromise (LLM10) addressing installation lifecycle
+- Misinformation (LLM09) replaces Overreliance, and Unbounded Consumption (LLM10) widens Model Denial of Service to cost and model-cloning abuse
+- Correction (2026-12-10): earlier versions of this page listed LLM09 as "Model Denial of Service" and LLM10 as "Weighted Compromise / Installation End Use". Neither is an entry in the 2025 edition; the two entries above were checked against OWASP's 2025 entry pages on that date
 
 ## Source Quality
 - **Type:** Community-curated vulnerability taxonomy

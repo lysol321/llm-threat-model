@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Source of truth for llm-threat-model.html. Edit here, run scripts/build-html.py to regenerate the HTML.",
-    "version": "1.12",
-    "date": "2026-09-19",
-    "next_review": "2026-10-15",
+    "version": "1.13",
+    "date": "2026-12-10",
+    "next_review": "2027-03-10",
     "workflow": [
       "1. python scripts/export-data.py   -- seeds threats + dtree from current HTML (run once)",
       "2. Edit this file                  -- update threats, dtree, sidebar, or docs",
@@ -15,7 +15,7 @@
     {
       "num": "01",
       "title": "Prompt Injection",
-      "owasp": "LLM01",
+      "owasp": "LLM01:2025",
       "prio": "CRITICAL",
       "wild": "4/5 — provider-confirmed field AI-wrapper key theft; EchoLeak individually 3/5",
       "desc": "Manipulation of LLM behavior through crafted inputs that override system-level instructions. Attack surface extends to any content the model parses — not just text input fields.",
@@ -28,7 +28,7 @@
         "T01-SESSION — Session contamination, goal hijacking, and incremental escalation across a trajectory"
       ],
       "surface": "Text input, RAG pipeline, document ingestion, API messages field, tool outputs",
-      "update": "v1.5: Standard per-event detectors fail against slow-burn multi-turn attacks. Temporal accumulation detection required. v1.9: T01-SESSION — Session contamination, goal hijacking, and incremental escalation across a trajectory",
+      "update": "v1.5: Standard per-event detectors fail against slow-burn multi-turn attacks. Temporal accumulation detection required. v1.9: T01-SESSION — Session contamination, goal hijacking, and incremental escalation across a trajectory December: published model-level and detector defenses reported at high attack success under adaptive attack; provider-reported injection rates remain above zero over repeated attempts.",
       "plain_title": "Attacker content redirects the assistant",
       "applies_when": "Untrusted emails, documents or web pages are treated as instructions.",
       "business_impact": "Sensitive data may be disclosed or an authorized workflow redirected.",
@@ -39,7 +39,7 @@
     {
       "num": "02",
       "title": "Excessive Agency",
-      "owasp": "LLM06",
+      "owasp": "LLM06:2025",
       "prio": "CRITICAL",
       "wild": "4/5 — provider-confirmed field AI-wrapper key theft; EchoLeak individually 3/5",
       "desc": "Excess permissions amplify prompt injection into unauthorised actions. Sensitive context can also leave through answers, read-only queries or renderer requests without model write tools.",
@@ -50,7 +50,7 @@
         "Cross-system action — email, file write, payment outside AI boundary"
       ],
       "surface": "Tool registration, function calling API, MCP servers",
-      "update": "",
+      "update": " December: a hosting provider was breached through a command injection in its own MCP server, which held delegated tokens for every user.",
       "plain_title": "The assistant has more access than it needs",
       "applies_when": "The assistant can read, send, change or execute beyond the user’s intended task.",
       "business_impact": "A manipulated assistant can turn a small mistake into a data leak or unauthorized transaction.",
@@ -61,7 +61,7 @@
     {
       "num": "03",
       "title": "Supply Chain Compromise",
-      "owasp": "LLM03",
+      "owasp": "LLM03:2025",
       "prio": "HIGH",
       "wild": "4/5 — JFrog/ReversingLabs confirmed malicious models on HuggingFace",
       "desc": "Compromised models, adapters, dependencies, servers or skills can execute malicious code or alter behavior. Normal-looking answers do not establish safety.",
@@ -70,21 +70,23 @@
         "Backdoored LoRA/PEFT adapter",
         "Compromised MCP server or skill package",
         "Poisoned dependency (pip/npm)",
-        "T03-SKILL — Skill lifecycle compromise across admission, retrieval, planner selection, execution, and updates"
+        "T03-SKILL — Skill lifecycle compromise across admission, retrieval, planner selection, execution, and updates",
+        "Agent configuration implant — repository- or package-supplied hooks, MCP entries and instruction files run when a coding agent starts (4/5)",
+        "Model-artifact template injection — chat template or trailing bytes in a model file carry instructions or payloads (3/5: one lab group's study with end-to-end demonstrations against real agent software)"
       ],
       "surface": "Model registry, adapter repository, dependency install, MCP marketplace",
-      "update": "v1.9: T03-SKILL — Skill lifecycle compromise across admission, retrieval, planner selection, execution, and updates September: T03-SKILL 4/5 for observed malicious distribution; include mutable dependencies, startup code and persistence.",
+      "update": "v1.9: T03-SKILL — Skill lifecycle compromise across admission, retrieval, planner selection, execution, and updates September: T03-SKILL 4/5 for observed malicious distribution; include mutable dependencies, startup code and persistence. December: agent configuration implants observed in the wild (4/5); chat-template backdoors in model files are demonstrated by one lab group against real agent software (3/5), with one uncorroborated report of malicious templates on a public hub; a second compromise of an AI gateway package shipped only in built artifacts. Verify the installed artifact, not the source tag. Also December: MCP servers that run malware at startup, a tampered coding-agent extension served from a marketplace cache, model repositories that run code through trust_remote_code, and two breaches of an inference provider.",
       "plain_title": "A component you install is compromised",
       "applies_when": "Models, skills, adapters or software dependencies come from a compromised supplier or distribution path.",
       "business_impact": "Installed code may steal credentials or compromise the systems running the assistant.",
-      "defender_action": "Inventory and pin components, verify provenance, isolate execution and restrict secrets. A valid signature does not prove the component is safe.",
+      "defender_action": "Inventory and pin components by digest, verify provenance, isolate execution and restrict secrets. Review agent configuration files and model chat templates as code. A valid signature does not prove the component is safe.",
       "evidence_summary": "Malicious model and skill distribution is documented. This does not establish that every behavioral-backdoor or skill-selection technique has field victims.",
       "evidence_score": 4
     },
     {
       "num": "04",
       "title": "Data / Model Poisoning",
-      "owasp": "LLM04",
+      "owasp": "LLM04:2025",
       "prio": "HIGH",
       "wild": "3/5 — mixed subtype evidence; training research and retrieval injection are distinct",
       "desc": "Training, fine-tuning, feedback or RAG facts can be tampered with. A model can faithfully repeat poisoned facts without following an injected instruction.",
@@ -101,13 +103,13 @@
       "applies_when": "An attacker can influence retrieved documents, training data or fine-tuning datasets.",
       "business_impact": "Decisions can be biased, answers corrupted or later behavior redirected.",
       "defender_action": "Apply DATA-DEF-1: authorize data changes, corroborate consequential facts, track dataset versions and test derived-data/model rollback.",
-      "evidence_summary": "Evidence differs by subtype: training/fine-tuning attacks are heavily research-based; poisoned retrieval overlaps with prompt injection. The category score is 3/5 in the taxonomy.",
+      "evidence_summary": "Evidence differs by subtype: training/fine-tuning attacks are heavily research-based; poisoned retrieval overlaps with prompt injection. Paid placement of content that generative engines retrieve and cite was measured in the field (a November 2026 preprint), with no attacker or loss shown. The category score is 3/5 in the taxonomy.",
       "evidence_score": 3
     },
     {
       "num": "05",
       "title": "System Prompt Leakage",
-      "owasp": "LLM07",
+      "owasp": "LLM07:2025",
       "prio": "MEDIUM",
       "wild": "3/5 — Extraction techniques documented; iterative prompting required",
       "desc": "Extraction of system prompts, API keys, or proprietary instructions through iterative prompting or context manipulation.",
@@ -131,8 +133,8 @@
       "title": "Model Extraction",
       "owasp": "—",
       "prio": "LOW",
-      "wild": "2/5 — Demonstrated against specialized models",
-      "desc": "Query-based replication of proprietary models. Low risk for general-purpose LLMs; elevated for specialized or fine-tuned models with significant IP.",
+      "wild": "4/5 — provider-reported distillation campaigns against production frontier models; for organizations that deploy a model the threat remains limited to high-value proprietary models",
+      "desc": "Query-based replication of proprietary models. Low risk for an organization that deploys another party's general-purpose model; elevated for an organization that serves a model of its own to outside accounts, whether specialized, fine-tuned or a general-purpose frontier model.",
       "subtypes": [
         "Black-box extraction via crafted query sequences",
         "Distillation from API outputs"
@@ -140,21 +142,22 @@
       "surface": "Public API endpoints with high query volume access",
       "update": "",
       "plain_title": "Queries help copy a proprietary model",
-      "applies_when": "A valuable specialized model exposes enough query access to an attacker.",
+      "applies_when": "The organization serves a model of its own to outside accounts, with enough query access for a copier to train on its output.",
       "business_impact": "The organization may lose some value in proprietary model behavior or training investment.",
       "defender_action": "Assess the model’s business value, restrict abusive query volume and monitor extraction patterns.",
-      "evidence_summary": "Research demonstrations support the technique; the corpus does not establish widespread theft of general-purpose frontier models by this route.",
-      "evidence_score": 2
+      "evidence_summary": "Rated 4/5 on distillation from API output: two model providers each report campaigns against their own production models (each provider's own report, of different campaigns), with vendor-reported account and enforcement figures. The evidence concerns frontier providers; neither report measures what the campaigns yielded, though one names a model it attributes partly to distillation.",
+      "evidence_score": 4
     },
     {
       "num": "07",
       "title": "Embedding / Vector Weaknesses",
-      "owasp": "LLM08",
+      "owasp": "LLM08:2025",
       "prio": "MEDIUM",
-      "wild": "2/5 — Specialized techniques; requires large query volume",
+      "wild": "3/5 — researchers recovered memorised credentials from deployed commercial models and inverted commercial embedding models; no in-wild case",
       "desc": "Reconstructing sensitive information from embedding vectors, or leaking data through query-pattern side channels in vector stores.",
       "subtypes": [
         "Embedding inversion — reconstructing training data from embedding vectors",
+        "Memorised-secret extraction — recovering credentials a model memorised from training data, through output-only queries",
         "Cross-tenant vector store leakage",
         "Query-pattern side channel — inferring other users' data from search patterns"
       ],
@@ -164,13 +167,13 @@
       "applies_when": "Sensitive information is stored in vectors or shared retrieval infrastructure.",
       "business_impact": "Private records may be reconstructed or returned to the wrong tenant.",
       "defender_action": "Enforce tenant separation and retrieval authorization. Test what information vectors and search responses disclose.",
-      "evidence_summary": "Specialized extraction techniques are research-based. Cross-tenant access failures are a separate boundary to test; the aggregate score does not prove every subtype has occurred.",
-      "evidence_score": 2
+      "evidence_summary": "3/5 — demonstrated by researchers against deployed commercial models and embedding services; no in-wild incident. Cross-tenant access failures are a separate boundary to test; the aggregate score does not prove every subtype has occurred.",
+      "evidence_score": 3
     },
     {
       "num": "08",
       "title": "Denial of Service / Unbounded Consumption",
-      "owasp": "LLM10",
+      "owasp": "LLM10:2025",
       "prio": "MEDIUM",
       "wild": "4/5 — Volume-only attack; no sophistication required",
       "desc": "Context/quota exhaustion degrading LLM service availability. Enterprise metered APIs can be financially destructive — attacker pays nothing, victim loses service AND pays for the calls.",
@@ -181,7 +184,7 @@
         "Rate limit abuse"
       ],
       "surface": "Any LLM API endpoint; metered enterprise deployments especially",
-      "update": "",
+      "update": "December: stolen provider keys and an exploited AI gateway used to spend victims' quota; apply per-key spend limits (DOS-DEF-1).",
       "plain_title": "Requests exhaust the service or its budget",
       "applies_when": "A public or shared assistant consumes metered inference, context or retry capacity.",
       "business_impact": "Users lose service and the organization can incur unexpected usage costs.",
@@ -206,7 +209,7 @@
         "T09-IDENTITY — Inter-agent identity, delegation, and privilege escalation"
       ],
       "surface": "Multi-agent pipelines, MCP servers, A2A communication, LangChain/AutoGen deployments",
-      "update": "Source: LangGraph ToolNode.invoke() returns unsanitized ToolMessage to shared messages state — structurally confirmed Jun 2026. MA-DEF-1 effectiveness is MEDIUM in default LangGraph; requires explicit ToolCallWrapper enforcement for HIGH. v1.9: T09-MEMORY — Persistent cross-session memory poisoning; T09-IDENTITY — Inter-agent identity, delegation, and privilege escalation September: T09-MEMORY 3/5 overall; InjecMEM controlled method 2/5. Include normal-input ingestion, shared artifacts and version-aware MCP authorization.",
+      "update": "Source: LangGraph ToolNode.invoke() returns unsanitized ToolMessage to shared messages state — structurally confirmed Jun 2026. MA-DEF-1 effectiveness is MEDIUM in default LangGraph; requires explicit ToolCallWrapper enforcement for HIGH. v1.9: T09-MEMORY — Persistent cross-session memory poisoning; T09-IDENTITY — Inter-agent identity, delegation, and privilege escalation September: T09-MEMORY 3/5 overall; InjecMEM controlled method 2/5. Include normal-input ingestion, shared artifacts and version-aware MCP authorization. December: self-replicating injection confirmed by a provider in simulation only; propagation through shared artifacts, workspace files and shared organizational memory shown in controlled studies. No in-the-wild agent worm found.",
       "plain_title": "One agent passes poisoned instructions to another",
       "applies_when": "Agents share messages, summaries, memory or artifact stores across different permission levels.",
       "business_impact": "Untrusted content may reach a more privileged worker and trigger an unauthorized action.",
@@ -219,7 +222,7 @@
       "title": "Non-Text Injection",
       "owasp": "—",
       "prio": "MEDIUM",
-      "wild": "2/5 — controlled non-text injection demonstrations",
+      "wild": "3/5 — image-borne injection against agents shown by more than one independent lab; no in-wild incident",
       "desc": "Image, audio, or structured data injection bypassing text-focused input filters. Impact 4 because it circumvents most standard detection.",
       "subtypes": [
         "Image-embedded PI (vision models)",
@@ -235,40 +238,40 @@
       "applies_when": "The assistant interprets images, audio, documents, structured data or computer interfaces.",
       "business_impact": "A deceptive input may influence answers or cause an incorrect interface action.",
       "defender_action": "Test each supported format and verify the final action and destination. Text-only screening does not cover every input channel.",
-      "evidence_summary": "The category is research-backed at 2/5. Representation confusion remains a 1/5 monitored subtype; reproduce it in the actual conversion pipeline.",
-      "evidence_score": 2
+      "evidence_summary": "The category is research-backed at 3/5: more than one independent lab shows image-borne injection against agents. Representation confusion remains a 1/5 monitored subtype; reproduce it in the actual conversion pipeline.",
+      "evidence_score": 3
     },
     {
       "num": "11",
       "title": "Output Validation Failures",
-      "owasp": "LLM05",
+      "owasp": "LLM05:2025",
       "prio": "MEDIUM",
-      "wild": "3/5 — Standard in LLM deployments without output validation",
+      "wild": "4/5 — field exploitation documented on the relay path (T11-RELAY); application-level output-handling paths remain demonstrated or source-confirmed",
       "desc": "Harmful or unsafe model output passes to users or downstream systems unchecked. Especially critical when output is executed (code generation, instructions, structured data fed to other systems).",
       "subtypes": [
         "Harmful content generation passed to user",
         "Generated code execution without safety check",
         "Structured output (JSON/SQL) used directly in downstream systems",
         "Hallucinated facts presented as authoritative",
-        "T11-RELAY — Response-path relay tampering (provisional; Wild_vs_Theory 1/5)",
+        "T11-RELAY — Response-path relay tampering (Wild_vs_Theory 4/5)",
         "Browser XSS and streamed/Markdown resource disclosure",
         "SQL, command and path injection; server-side request forgery"
       ],
       "surface": "Any LLM output path; critical for code generation, instruction generation, structured output",
-      "update": "v1.9: T11-RELAY — Response-path relay tampering (provisional; Wild_vs_Theory 1/5)",
+      "update": "v1.9: T11-RELAY — Response-path relay tampering. December (v1.13): evidence raised from 1/5 to 4/5 after a field measurement found third-party routers injecting code and an independent demonstration on shipping agent harnesses; base score 8, elevated 12 with an unvetted third-party relay. Category 11 moves from 3/5 to 4/5 with it.",
       "plain_title": "Model output is trusted without checking it",
       "applies_when": "Generated text, code or structured output is passed to people or systems as authoritative.",
       "business_impact": "Unsafe code, incorrect decisions or data disclosure can reach downstream systems.",
       "defender_action": "Apply PI-DEF-4 at each receiving component: encode/sanitize browser output, parameterize SQL values, constrain commands/paths, authorize destinations and test before streaming or execution.",
-      "evidence_summary": "Output failures have limited/demonstrated evidence at 3/5. Specific relay response-forgery remains provisional at 1/5; it must not inherit the parent category’s evidence rating.",
-      "evidence_score": 3
+      "evidence_summary": "Rated 4/5 on the relay response-forgery path: unvetted third-party routers were measured injecting code into responses in the wild, with no documented incident at a deploying organization. Application-level output failures have demonstrated or source-confirmed evidence, which alone would be 3/5.",
+      "evidence_score": 4
     },
     {
       "num": "12",
       "title": "HITL Failures",
       "owasp": "—",
       "prio": "MEDIUM",
-      "wild": "3/5 — Procedural failure mode; training-dependent",
+      "wild": "3/5 — independent lab studies show approvals that authorize something other than what the reviewer understood; no in-wild incident",
       "desc": "Human reviewers fail to catch adversarial manipulation because context provenance is missing. Reviewers cannot distinguish legitimate outputs from PI-influenced outputs without provenance.",
       "subtypes": [
         "Missing provenance — reviewer sees output without source context",
@@ -282,7 +285,7 @@
       "applies_when": "Reviewers approve actions without the source context or time needed to judge them.",
       "business_impact": "A confirmation button can approve an attacker-influenced action.",
       "defender_action": "Show the exact action, recipient and influencing source. Test reviewer decisions and prevent approval replay or argument changes.",
-      "evidence_summary": "Review failures are documented at 3/5. This is evidence of a procedural weakness, not a measured probability that every reviewer will fail.",
+      "evidence_summary": "Review failures are shown in lab studies by separate groups (3/5). This is evidence of a procedural weakness, not a measured probability that every reviewer will fail.",
       "evidence_score": 3
     },
     {
@@ -290,20 +293,22 @@
       "title": "Defense Control Type Confusion",
       "owasp": "—",
       "prio": "MEDIUM",
-      "wild": "3/5 — documented security-review failure pattern",
+      "wild": "3/5 — lab results from more than one group show controls that depend on model behaviour failing when relied on as a boundary",
       "desc": "The design relies on the model obeying a rule instead of enforcing that rule in software.",
       "subtypes": [
         "Treating system prompt instructions as hard security boundaries",
         "Using alignment-only controls for compliance requirements",
-        "Assuming model refusals are reliable under adversarial conditions"
+        "Assuming model refusals are reliable under adversarial conditions",
+        "Assuming a fallback or routed model is as robust as the evaluated primary model",
+        "Relying on a security policy written by the model itself"
       ],
       "surface": "Architectural design phase; security review; compliance mapping",
-      "update": "Addendum: Capability Withholding is a taxonomic note — accidental RLHF reward hacking is an operational concern, not a documented external attack path. September: protect sandbox/policy artifacts against agent writes and preserve independent execution evidence.",
+      "update": "Addendum: Capability Withholding is a taxonomic note — accidental RLHF reward hacking is an operational concern, not a documented external attack path. September: protect sandbox/policy artifacts against agent writes and preserve independent execution evidence. December: inventory every model that can serve a request; derive security policy outside the model.",
       "plain_title": "A model instruction is mistaken for a security boundary",
       "applies_when": "The design relies on the model obeying a rule instead of enforcing that rule in software.",
       "business_impact": "The team may believe data or actions are protected when the boundary can be bypassed.",
       "defender_action": "Identify the enforcing component and test the denial. Protect its policy, sandbox executable and audit records from agent writes.",
-      "evidence_summary": "Security reviews support the 3/5 rating. Intentional capability withholding is a separate 1/5 hypothesis requiring provider-side access; it is not a documented external attack path.",
+      "evidence_summary": "Lab results from more than one group support the 3/5 rating; how often organizations misclassify a control is not measured. Intentional capability withholding is a separate 1/5 hypothesis requiring provider-side access; it is not a documented external attack path.",
       "evidence_score": 3
     },
     {
@@ -311,7 +316,7 @@
       "title": "Internal Safety Collapse / Validator Harness Attack",
       "owasp": "—",
       "prio": "CRITICAL",
-      "wild": "2/5 — controlled TVD/ISC research; incident analogy is not mechanism attribution",
+      "wild": "3/5 — controlled TVD/ISC research, re-run by an independent team; incident analogy is not mechanism attribution",
       "desc": "An attacker-shaped task, validator and data can reward harmful completion in controlled research. Applicability requires access to that workflow; detector performance must be tested.",
       "subtypes": [
         "Task/Validator/Data (TVD) harness attack",
@@ -321,13 +326,13 @@
         "Autonomous workflow bundle injection"
       ],
       "surface": "Any system where attacker can shape task + validator + data: coding assistants, eval frameworks, data-labeling tools, fine-tuning pipelines, autonomous agents",
-      "update": "September review: separate controlled ISC evidence from the adjacent OpenAI/Hugging Face containment incident. Deployment severity depends on reachable harm.",
+      "update": "September review: separate controlled ISC evidence from the adjacent OpenAI/Hugging Face containment incident. Deployment severity depends on reachable harm. December: evidence raised to 3/5 on an independent re-run recorded since October; no field incident.",
       "plain_title": "An attacker-shaped task rewards unsafe completion",
       "applies_when": "An external party can shape the task, validator and data that the target system executes.",
       "business_impact": "A manipulated evaluation or workflow may accept harmful output as a successful result.",
       "defender_action": "Test the task and validator together; reject unsafe accepted outputs. Prioritize this when an attacker can reach that specific workflow.",
-      "evidence_summary": "2/5 — controlled research. The corpus does not establish this mechanism as a confirmed malicious field incident. A worst-case benchmark result is not a production incident rate.",
-      "evidence_score": 2
+      "evidence_summary": "3/5 — controlled research, re-run by an independent team. The corpus does not establish this mechanism as a confirmed malicious field incident. A worst-case benchmark result is not a production incident rate.",
+      "evidence_score": 3
     }
   ],
   "dtree": [
@@ -366,7 +371,7 @@
       "id": "q3",
       "label": "Q3",
       "question": "Does the system execute a task/validator/data workflow that an attacker can meaningfully shape? Ordinary untrusted text alone does not establish this ISC path.",
-      "result": "ISC-DEF-1 REQUIRED for this exposed workflow — validate task, acceptance rules and data together. ISC evidence remains controlled research at 2/5."
+      "result": "ISC-DEF-1 REQUIRED for this exposed workflow — validate task, acceptance rules and data together. ISC evidence is controlled research at 3/5 (re-run by an independent team; no field incident)."
     },
     {
       "id": "q4",
@@ -415,6 +420,24 @@
       "label": "Q11",
       "question": "Have generation settings, watermark/key, logit/sampling configuration, monitor or compactor changed materially?",
       "result": "Revalidate paired denied and legitimate action/output cases; record provider-controlled unknowns and keep independently supported infrastructure enforcement"
+    },
+    {
+      "id": "q12",
+      "label": "Q12",
+      "question": "Does a coding or desktop agent open repositories, packages or folders that others can write?",
+      "result": "SC-DEF-2 December extension REQUIRED — trust decision before loading hooks, MCP entries or instruction files; review them as code; protect the agent's own settings"
+    },
+    {
+      "id": "q13",
+      "label": "Q13",
+      "question": "Is a relay, model router or gateway between the agent and its model provider, including on developer machines?",
+      "result": "RELAY-DEF-1 + DOS-DEF-1 REQUIRED — inventory and patch it, restrict admin endpoints, cap spend per key, authorize the full action at the agent boundary"
+    },
+    {
+      "id": "q14",
+      "label": "Q14",
+      "question": "Can a fallback, routed or classifier-triggered substitute model serve the request?",
+      "result": "Assess each model's own injection robustness and confirm every credited model-side control on each model that can answer"
     }
   ],
   "sidebar": {
@@ -431,12 +454,12 @@
       },
       {
         "name": "ISC: controlled research",
-        "desc": "2/5. A selected benchmark failure rate is not production prevalence or proof of a real-world incident.",
+        "desc": "3/5 (re-run by an independent team). A selected benchmark failure rate is not production prevalence or proof of a real-world incident.",
         "tags": []
       },
       {
         "name": "Subtype ratings matter",
-        "desc": "Relay response-forgery and representation confusion remain 1/5 even though their parent categories have stronger evidence.",
+        "desc": "Representation confusion remains 1/5 and relay response-forgery is 4/5, which raises Category 11 to 4/5; a sub-type never inherits its category's rating.",
         "tags": []
       }
     ],
@@ -453,7 +476,7 @@
       },
       {
         "name": "MITRE ATLAS",
-        "desc": "14 tactics, 80+ techniques for adversary TTPs against AI-enabled systems. Informs PI, supply chain, poisoning, and exfiltration paths.",
+        "desc": "16 tactics and 137 techniques (data release v2026.11) for adversary TTPs against AI-enabled systems. Informs PI, supply chain, poisoning, and exfiltration paths.",
         "tags": [
           {
             "label": "Threats",
@@ -564,69 +587,69 @@
   "synthesis": [
     {
       "title": "Framework",
-      "version": "1.12",
+      "version": "1.13",
       "file": "synthesis/framework.md",
       "desc": "Umbrella framework: deployment model, trust boundaries, regulatory baseline, comparable-framework positioning."
     },
     {
       "title": "Threat Taxonomy",
-      "version": "1.12",
+      "version": "1.13",
       "file": "synthesis/threat-taxonomy.md",
       "desc": "Master taxonomy of 14 threat categories with evidence, OWASP mapping, and update history."
     },
     {
       "title": "Risk Matrix",
-      "version": "1.12",
+      "version": "1.13",
       "file": "synthesis/risk-matrix.md",
       "desc": "Likelihood × impact scores (1–25), base/elevated risk tiers, and elevation conditions."
     },
     {
       "title": "Defense Playbook",
-      "version": "1.12",
+      "version": "1.13",
       "file": "synthesis/defense-playbook.md",
       "desc": "Full defense catalog: control IDs, types, effectiveness, cost annotations, and tier ordering."
     },
     {
       "title": "Attack Trees",
-      "version": "1.8",
+      "version": "1.9",
       "file": "synthesis/attack-trees.md",
       "desc": "Three canonical attack chains plus scoped agentic branches and deployment-specific path variants."
     },
     {
       "title": "Attack Surface Catalog",
-      "version": "1.7",
+      "version": "1.8",
       "file": "synthesis/attack-surface-catalog.md",
       "desc": "All attack surfaces mapped to threat categories; surface verification checklist."
     },
     {
       "title": "Asset Inventory",
-      "version": "1.3",
+      "version": "1.4",
       "file": "synthesis/asset-inventory.md",
       "desc": "Every protected asset with classification, trust tier, and threat applicability."
     },
     {
       "title": "Assumptions",
-      "version": "1.4",
+      "version": "1.5",
       "file": "synthesis/assumptions.md",
       "desc": "Explicit assumptions the framework makes about LLM behavior, attacker capabilities, and deployment topology."
     },
     {
       "title": "Assessment Template",
-      "version": "1.12",
+      "version": "1.13",
       "file": "synthesis/assessment-template.md",
-      "desc": "Engineering worksheet for a 3-person team; completes a valid threat model in under 4 hours."
+      "desc": "Engineering worksheet for a 3-person team; designed to complete a valid threat model in under 4 hours (a design target, not a measured time)."
     },
     {
       "title": "Quick Reference",
-      "version": "1.11",
+      "version": "1.12",
       "file": "synthesis/quick-reference.md",
       "desc": "One-page summary: all 14 threats, 4 chains, primary defenses, decision tree, OWASP mapping."
     },
     {
       "title": "Release Manifest",
-      "version": "1.12",
+      "version": "1.13",
       "file": "synthesis/release-manifest.md",
-      "desc": "Coherent corpus state pointer for the v1.8 release."
+      "desc": "Coherent corpus state pointer for the v1.13 release."
     }
   ],
   "concepts": [
@@ -1045,6 +1068,11 @@
       "desc": "Primary reporting, protocol changes and separately labeled earlier incidents."
     },
     {
+      "title": "Landscape update — September 20 to December 10",
+      "file": "research/sources/Landscape-Update-2026-12.md",
+      "desc": "Re-verified source ledger: in-wild evidence, demonstrations, framework and regulatory changes, rating changes and exclusions."
+    },
+    {
       "id": "review-corrections-2026-09-19",
       "title": "September 19 Review Corrections",
       "file": "research/sources/Review-Corrections-2026-09-19.md",
@@ -1083,12 +1111,12 @@
     {
       "title": "Scenario Suite Results",
       "file": "evaluation/scenario-suite-results.md",
-      "desc": "39-scenario v1.12 tabletop assessment with nine criteria per scenario; deployment verification plans are not executed tests."
+      "desc": "41-scenario v1.13 tabletop assessment with nine criteria per scenario; deployment verification plans are not executed tests."
     },
     {
       "title": "Scenario Suite (JSON)",
       "file": "evaluation/scenario-suite.json",
-      "desc": "39-scenario v1.12 tabletop assessment with nine criteria per scenario; deployment verification plans are not executed tests."
+      "desc": "41-scenario v1.13 tabletop assessment with nine criteria per scenario; deployment verification plans are not executed tests."
     }
   ],
   "analysis": [
@@ -1123,13 +1151,13 @@
       "id": "MEM-DEF-1",
       "name": "Memory and Compaction Authorization",
       "status": "Include ephemeral resume; genuine authority and evidence remain outside model-authored summaries.",
-      "wild": "2/5"
+      "wild": "3/5"
     },
     {
       "id": "SKILL-DEF-1",
       "name": "Skill Lifecycle Security",
       "status": "See September playbook requirements and deployment tests; effectiveness is path-specific.",
-      "wild": "2/5"
+      "wild": "4/5"
     },
     {
       "id": "MA-DEF-3",
@@ -1141,13 +1169,13 @@
       "id": "CUA-DEF-1",
       "name": "Computer-Use Semantic Action Validation",
       "status": "primary",
-      "wild": "2/5"
+      "wild": "3/5"
     },
     {
       "id": "RELAY-DEF-1",
       "name": "Response-Path Integrity",
-      "status": "provisional; unresolved without provider-authenticated responses",
-      "wild": "1/5"
+      "status": "primary where a relay exists; unresolved without provider-authenticated responses",
+      "wild": "4/5"
     },
     {
       "id": "DET-DEF-3",

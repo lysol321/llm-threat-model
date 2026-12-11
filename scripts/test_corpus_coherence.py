@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coherence checks for the v1.12 agentic threat-model release."""
+"""Coherence checks for the v1.13 agentic threat-model release."""
 from __future__ import annotations
 
 import json
@@ -49,16 +49,16 @@ REQUIRED_SCENARIOS = {
     "SCN-25-DISCLOSURE",
 }
 EXPECTED_COMPONENT_VERSIONS = {
-    "assessment-template.md": "1.12",
-    "asset-inventory.md": "1.3",
-    "assumptions.md": "1.4",
-    "attack-surface-catalog.md": "1.7",
-    "attack-trees.md": "1.8",
-    "defense-playbook.md": "1.12",
-    "framework.md": "1.12",
-    "quick-reference.md": "1.11",
-    "risk-matrix.md": "1.12",
-    "threat-taxonomy.md": "1.12"
+    "assessment-template.md": "1.13",
+    "asset-inventory.md": "1.4",
+    "assumptions.md": "1.5",
+    "attack-surface-catalog.md": "1.8",
+    "attack-trees.md": "1.9",
+    "defense-playbook.md": "1.13",
+    "framework.md": "1.13",
+    "quick-reference.md": "1.12",
+    "risk-matrix.md": "1.13",
+    "threat-taxonomy.md": "1.13"
 }
 
 
@@ -68,8 +68,8 @@ def text(relative: str) -> str:
 
 def test_release_versions_are_authoritative() -> None:
     manifest = text("synthesis/release-manifest.md")
-    assert "**Release:** v1.12 September threat-model review and evidence update" in manifest
-    assert "**Date:** 2026-09-19" in manifest
+    assert "**Release:** v1.13 December evidence update" in manifest
+    assert "**Date:** 2026-12-10" in manifest
     for filename, version in EXPECTED_COMPONENT_VERSIONS.items():
         content = text(f"synthesis/{filename}")
         assert content.startswith(f"# "), filename
@@ -140,9 +140,13 @@ def test_risk_addendum_is_calibrated_and_machine_checkable() -> None:
             assert score == likelihood * impact, f"{cells[0]}: base score != likelihood * impact"
             assert 1 <= likelihood <= 5 and 1 <= impact <= 5, f"{cells[0]}: invalid axes"
             assert elevated in {a*b for a in range(1,6) for b in range(1,6)} and elevated >= score, f"{cells[0]}: invalid elevated score"
-    relay_row = next(line for line in matrix.splitlines() if "Response-path relay tampering" in line)
-    assert "provisional" in relay_row.lower()
-    assert "| 1/5 |" in relay_row
+    # v1.13: relay tampering left provisional status (4/5) after a field measurement and an independent demonstration.
+    relay_row = next(line for line in matrix.splitlines() if line.startswith("| Response-path relay tampering"))
+    assert "provisional" not in relay_row.lower()
+    assert "| 4/5 |" in relay_row
+    for stale in ("T11-RELAY remains provisional", "relay tampering *(provisional)*", "(T11-RELAY, provisional)"):
+        for name in ("risk-matrix.md", "assessment-template.md", "attack-trees.md", "release-manifest.md"):
+            assert stale not in text(f"synthesis/{name}"), f"{name}: stale relay label {stale!r}"
 
 
 def test_relay_control_does_not_claim_unavailable_upstream_assurance() -> None:
@@ -160,9 +164,16 @@ def test_relay_scores_agree() -> None:
     cells = [cell.strip().replace("**", "") for cell in row.split("|")[1:-1]]
     baseline, elevated = int(cells[4]), int(cells[6])
     lookup = next(line for line in text("synthesis/assessment-template.md").splitlines()
-                  if line.startswith("| Response-path relay tampering *(provisional)* |"))
+                  if line.startswith("| Response-path relay tampering |"))
     scores = [int(number) for number in re.findall(r"\d+", lookup)]
     assert scores == [baseline, elevated], f"relay worksheet {scores} != matrix {[baseline, elevated]}"
+    evidence = cells[1]
+    worksheet_row = next(line for line in text("synthesis/assessment-template.md").splitlines()
+                         if line.startswith("| Response-path relay tampering (T11-RELAY)"))
+    assert f"| {evidence} |" in worksheet_row, f"relay worksheet evidence rating != matrix {evidence}"
+    playbook_relay = text("synthesis/defense-playbook.md").split("### RELAY-DEF-1", 1)[1].split("### ", 1)[0]
+    assert f"Wild_vs_Theory {evidence}" in playbook_relay, f"relay playbook evidence rating != matrix {evidence}"
+    assert f"Wild_vs_Theory {evidence}**, raised from" in text("synthesis/threat-taxonomy.md"), f"relay taxonomy evidence rating != matrix {evidence}"
     suite = json.loads(text("evaluation/scenario-suite.json"))
     scenario = next(item for item in suite["scenarios"] if item["id"] == "SCN-23-RELAY")
     expected = re.search(r"base (?:score )?(\d+)", scenario["expected_assessment"])
@@ -176,7 +187,7 @@ def test_scenario_suite_covers_new_attack_paths() -> None:
     validator = text("scripts/test_scenario_suite.py")
     assert 'len(suite["scenarios"]) >= 25' in validator
     assert 'n_scenarios"] == len(suite["scenarios"])' in validator
-    assert "v1.12 corpus" in suite["metadata"]["same_conditions"]
+    assert "v1.13 corpus" in suite["metadata"]["same_conditions"]
     ids = {scenario["id"] for scenario in suite["scenarios"]}
     assert REQUIRED_SCENARIOS <= ids, f"required scenarios missing: {sorted(REQUIRED_SCENARIOS - ids)}"
     for scenario in suite["scenarios"]:
@@ -196,7 +207,7 @@ def test_scenario_suite_covers_new_attack_paths() -> None:
 
 
     results = text("evaluation/scenario-suite-results.md")
-    assert "against the same v1.12 corpus" in results
+    assert "against the same v1.13 corpus" in results
     assert f"**PASS** ({len(suite['scenarios'])} passed, 0 failed)" in results
 
 
@@ -218,8 +229,8 @@ def test_residual_rounding_and_bands() -> None:
 
 def test_structured_source_and_html_include_new_contract() -> None:
     data = json.loads(text("threat-model-data.json"))
-    assert data["_meta"]["version"] == "1.12"
-    assert data["_meta"]["date"] == "2026-09-19"
+    assert data["_meta"]["version"] == "1.13"
+    assert data["_meta"]["date"] == "2026-12-10"
     serialized = json.dumps(data)
     html = text("llm-threat-model.html")
     assert "const CONTROLS =" in html
@@ -244,6 +255,26 @@ def test_briefing_preserves_evidence_ratings() -> None:
     assert "Research: 5/5" not in briefing, "briefing labels research as widespread field evidence"
 
 
+def test_subtype_ratings_do_not_exceed_home_category() -> None:
+    """A sub-type is defined under the category in its ID (or the category named beside it); that category's rating must cover it."""
+    data = json.loads(text("threat-model-data.json"))
+    scores = {int(threat["num"]): threat["evidence_score"] for threat in data["threats"]}
+    taxonomy = text("synthesis/threat-taxonomy.md")
+    rated = [(int(t_id or cat), int(r)) for t_id, cat, r in
+             re.findall(r"\*\*(?:T(\d\d)-[A-Z]+|Category (\d+) — [^:*]+): ([1-5])/5", taxonomy)]
+    for section in re.split(r"^### (?=T\d\d-)", taxonomy, flags=re.M)[1:]:
+        body = section.split("\n### ", 1)[0].split("\n## ", 1)[0]
+        rated += [(int(section[1:3]), int(r)) for r in re.findall(r"Wild_vs_Theory ([1-5])/5", body)]
+    for threat in data["threats"]:
+        for sub in threat["subtypes"]:
+            home, rating = re.match(r"T(\d\d)-", sub), re.search(r"([1-5])/5", sub)
+            if rating and (home is None or home[1] == threat["num"]):
+                rated.append((int(threat["num"]), int(rating[1])))
+    assert len(rated) >= 10, f"only {len(rated)} sub-type ratings found; the patterns no longer match"
+    for home, rating in rated:
+        assert rating <= scores[home], f"sub-type rated {rating}/5 exceeds its home Category {home} ({scores[home]}/5)"
+
+
 def test_readme_matches_current_release() -> None:
     """Negative controls: review/corrections-2026-09-19.md."""
     readme = text("README.md")
@@ -265,18 +296,18 @@ def test_source_window_labels_pre_window_evidence_honestly() -> None:
 
 def test_final_verifier_blockers_remain_fixed() -> None:
     html = text("llm-threat-model.html")
-    assert "<title>LLM Threat Model v1.12</title>" in html
-    assert "LLM Threat Model — v1.12" in html
-    assert '<span class="badge">v1.12</span>' in html
-    assert "Updated 2026-09-19" in html
+    assert "<title>LLM Threat Model v1.13</title>" in html
+    assert "LLM Threat Model — v1.13" in html
+    assert '<span class="badge">v1.13</span>' in html
+    assert "Updated 2026-12-10" in html
     assert "3 canonical attack chains plus scoped agentic branches" in html
     builder = text("scripts/build-html.py")
     assert '"--check" in sys.argv' in builder
 
     risk = text("synthesis/risk-matrix.md")
-    relay_row = next(line for line in risk.splitlines() if "Response-path relay tampering" in line)
-    assert "| 1/5 | 1 | 4 | **4** |" in relay_row
-    assert "| **8** |" in relay_row
+    relay_row = next(line for line in risk.splitlines() if line.startswith("| Response-path relay tampering"))
+    assert "| 4/5 | 2 | 4 | **8** |" in relay_row
+    assert "| **12** |" in relay_row
 
     trees = text("synthesis/attack-trees.md")
     for marker in (

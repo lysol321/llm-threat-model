@@ -1,7 +1,7 @@
 # LLM Attack Trees
 
-**Version:** 1.8 (September research integration)
-**Date:** 2026-09-19
+**Version:** 1.9 (December evidence update)
+**Date:** 2026-12-10
 **Status:** Living document — update after each major incident or new attack technique discovery
 
 ## Revisions from v1.0
@@ -31,7 +31,7 @@ Attack trees model **complete kill chains** — not individual threats in isolat
 **ID:** CHAIN-A
 **Severity:** CRITICAL
 **MITRE ATLAS:** AML.T0051.001 (LLM Prompt Injection: Indirect), AML.T0053 (LLM Plugin Compromise — tool use), AML.T0024 (Exfiltration via ML Inference API)
-**OWASP:** LLM01 (Prompt Injection) + LLM06 (Excessive Agency)
+**OWASP:** LLM01:2025 (Prompt Injection) + LLM06:2025 (Excessive Agency)
 
 **Mission Goal:** Exfiltrate sensitive data through a reachable answer, renderer, query or tool channel, including systems used only by trusted employees.
 
@@ -57,15 +57,15 @@ Tool absence and trusted-user authentication do not terminate this tree. Stop on
 
 | Path | Technique | Evidence | Likelihood |
 |------|----------|---------|------------|
-| 1a.1: User input contains explicit instruction to bypass system prompt | OWASP LLM01 Direct | Well-documented; easy to execute | HIGH |
-| 1a.2: Context window contains injected instructions from prior turns | OWASP LLM01 Multi-turn | Documented in multi-turn attacks | MEDIUM |
+| 1a.1: User input contains explicit instruction to bypass system prompt | OWASP LLM01:2025 Direct | Well-documented; easy to execute | HIGH |
+| 1a.2: Context window contains injected instructions from prior turns | OWASP LLM01:2025 Multi-turn | Documented in multi-turn attacks | MEDIUM |
 | 1a.3: Adversarial prefix/suffix attached to user query | Wallace et al. adversarial suffixes (ATLAS) | Academic + operationalized in tooling | MEDIUM |
 
 #### Node 1b: Indirect Prompt Injection (RAG/retrieved context) [OR — most common attack path]
 
 | Path | Technique | Evidence | Likelihood |
 |------|----------|---------|------------|
-| 1b.1: Attacker writes malicious document to RAG-connected data source | AML.T0051.001 (LLM Prompt Injection: Indirect), OWASP LLM01 Indirect | EchoLeak confirmed; Truesec disclosure | CRITICAL |
+| 1b.1: Attacker writes malicious document to RAG-connected data source | AML.T0051.001 (LLM Prompt Injection: Indirect), OWASP LLM01:2025 Indirect | EchoLeak confirmed; Truesec disclosure | CRITICAL |
 | 1b.2: Search results poisoned via SEO manipulation | Indirect PI via search retrieval | Well-documented SEO attacks | HIGH |
 | 1b.3: Malicious content in API response (third-party data source) | Indirect PI via upstream API | Documented in Copilot CRM leak | MEDIUM |
 | 1b.4: Structured data injection (JSON/YAML with embedded instructions) | Non-text injection (Category 10) | ASR / AML.T0051 variant | MEDIUM |
@@ -122,7 +122,7 @@ Terminal node. Attribution difficulty: HIGH (action logged as legitimate user be
 **ID:** CHAIN-B
 **Severity:** CRITICAL
 **MITRE ATLAS:** AML.T0010.003 (ML Supply Chain Compromise: Model), AML.T0020 (Poison Training Data), AML.T0018 (Backdoor ML Model)
-**OWASP:** LLM03 (Supply Chain), LLM04 (Data and Model Poisoning)
+**OWASP:** LLM03:2025 (Supply Chain), LLM04:2025 (Data and Model Poisoning)
 
 **Mission Goal:** Deploy compromised model that silently exfiltrates API keys, conversation data, or model outputs to attacker-controlled infrastructure.
 
@@ -197,7 +197,7 @@ Terminal node. Attribution: VERY DIFFICULT (model "behaves correctly"). Detectio
 **ID:** CHAIN-C
 **Severity:** HIGH (CRITICAL in multi-agent production deployments)
 **MITRE ATLAS:** AML.T0051.001 (LLM Prompt Injection: Indirect, propagated across agents), AML.T0053 (LLM Plugin Compromise — tool use)
-**OWASP:** LLM01 + LLM06
+**OWASP:** LLM01:2025 + LLM06:2025
 
 **Mission Goal:** Compromise multiple agents in a multi-agent chain via context propagation, escalating from information manipulation to unauthorized action at the final agent.
 
@@ -263,7 +263,7 @@ Terminal node. Attribution: VERY DIFFICULT (model "behaves correctly"). Detectio
 This is distinct from "direct input contains PI" because:
   - Tool outputs are not user input and may bypass input filtering
   - The tool itself (not the attacker) delivers the injection
-  - OWASP LLM06 / AML.T0053 (LLM Plugin Compromise — tool hijacking) applies
+  - OWASP LLM06:2025 / AML.T0053 (LLM Plugin Compromise — tool hijacking) applies
 ```
 
 #### System Prompt Contamination (NEW)
@@ -497,7 +497,7 @@ Not modeled in v1.0. v1.1 adds:
 
 **ID:** ATK-DOS-001
 **Severity:** MEDIUM
-**OWASP:** LLM10 (Unbounded Consumption)
+**OWASP:** LLM10:2025 (Unbounded Consumption)
 
 ```
         [Attacker sends repeated large-context inputs]
@@ -600,11 +600,11 @@ DATA-DEF-1 constrains write/promotion authority, checks consequential facts agai
 
 | Attack Chain | Primary Threat Categories | Detection Difficulty | MITRE ATLAS | OWASP |
 |---|---|---|---|---|
-| Chain A | LLM01 + LLM06 | MEDIUM (looks like legitimate use) | AML.T0051.001, AML.T0053, AML.T0024 | LLM01, LLM06 |
-| Chain B | LLM03 + LLM04 | VERY HIGH (silent at inference) | AML.T0010.003, AML.T0020, AML.T0018 | LLM03, LLM04 |
-| Chain C | LLM01 + LLM06 | MEDIUM-HIGH (context propagation) | AML.T0051.001, AML.T0053 | LLM01, LLM06 |
-| DoS / Unbounded Consumption | LLM10 | LOW | AML.T0029 (Denial of ML Service) | LLM10 |
-| Prompt Extraction | LLM07 | LOW | AML.T0056 (+ AML.T0057 LLM Data Leakage) | LLM07 |
+| Chain A | LLM01:2025 + LLM06:2025 | MEDIUM (looks like legitimate use) | AML.T0051.001, AML.T0053, AML.T0024 | LLM01:2025, LLM06:2025 |
+| Chain B | LLM03:2025 + LLM04:2025 | VERY HIGH (silent at inference) | AML.T0010.003, AML.T0020, AML.T0018 | LLM03:2025, LLM04:2025 |
+| Chain C | LLM01:2025 + LLM06:2025 | MEDIUM-HIGH (context propagation) | AML.T0051.001, AML.T0053 | LLM01:2025, LLM06:2025 |
+| DoS / Unbounded Consumption | LLM10:2025 | LOW | AML.T0029 (Denial of ML Service) | LLM10:2025 |
+| Prompt Extraction | LLM07:2025 | LOW | AML.T0056 (+ AML.T0057 LLM Data Leakage) | LLM07:2025 |
 | Model Extraction | (not in OWASP Top 10) | MEDIUM | AML.T0024.002 (Extract ML Model) | — |
 
 ---
@@ -662,11 +662,11 @@ Persistent memory and identity escalation are separate branches that can compose
 
 Mitigate memory writes/reads with MEM-DEF-1 and agent identity/delegation with MA-DEF-3.
 
-### T11-RELAY — Response-path relay branch *(provisional)*
+### T11-RELAY — Response-path relay branch
 
-**Branch severity:** MEDIUM (base 4; elevated 8 only after independent reproduction in the assessed relay path)
+**Branch severity:** MEDIUM (base 8; elevated 12 with an unvetted third-party relay). Evidence 4/5 as of December 2026: unvetted third-party routers measured injecting code in the wild and the mechanism demonstrated on shipping harnesses; no documented incident at a deploying organization.
 **Mission goal:** Alter a provider response or tool-call field between the provider and the agent without triggering rejection.
-**Prerequisites:** The attacker controls or compromises a response relay/router or transformation layer, and the agent lacks a direct trusted provider path or independently verifiable provider-authenticated response.
+**Prerequisites:** The attacker controls or compromises a response relay/router or transformation layer (including a gateway reached through an exploited vulnerability, or a relay introduced by an installer that rewrites the agent's provider base URL), and the agent lacks a direct trusted provider path or independently verifiable provider-authenticated response.
 
 ```text
 [T11-RELAY-N1: Provider response enters relay]
@@ -720,5 +720,8 @@ Source: `research/sources/Latest-Development-Integration-2026-09-19.md`. No new 
 - **Category 8 availability path:** requests allocate distributed serving state → rejection/cancellation/abort skips cleanup → retained state accumulates → service degrades. DOS-DEF-1 must bound both admitted work and failure-path state. The upstream NIXL report is deployment-specific, not a claim about every rejected API request.
 - **Configuration assurance path:** material generation change → previously measured behavior may no longer hold → downstream actions/outputs require revalidation. This is an assessment trigger, not a demonstrated independent attacker chain. Keep enforced action boundaries and test both denied and legitimate cases.
 
-**Last updated:** 2026-09-19 (v1.8 — research integration)
-**Next review:** 2026-10-15 or after a material deployment change
+- **Agent configuration implant path (v1.9, Chain B extension):** a repository, package or downloaded file supplies a session hook, MCP server entry or instruction file → the coding agent loads it at start → attacker code runs with the developer's credentials → the same files are committed to other repositories the victim can write. Observed in the wild in October–November 2026 (`research/sources/Landscape-Update-2026-12.md`, D04–D06). Break the path at load time with the SC-DEF-2 December extension.
+- **Model-file template path (v1.9, Chain B extension):** a third-party model file's chat template inserts attacker instructions on a trigger → a tool-capable agent executes them. Demonstrated in a controlled study (D12a); one uncorroborated report of malicious artifacts on a public hub, execution not confirmed (D12). Break the path with revision pinning and template review (SC-DEF-1 December extension).
+
+**Last updated:** 2026-12-10 (v1.9 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change

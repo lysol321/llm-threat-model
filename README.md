@@ -1,8 +1,8 @@
 # LLM Threat Modeling Framework
 
-**Release v1.12** · Pilot candidate · Updated 2026-10-26
+**Release v1.13** · Pilot candidate · Updated 2026-12-10
 
-This threat model is for engineering teams assessing LLM deployments. It assumes no ML security expertise. The framework covers 14 threat categories, 3 canonical attack chains plus scoped agentic trust-boundary branches, a layered defense playbook, a risk matrix with regulatory mapping, and an engineering worksheet that a 3-person team can complete in under 4 hours.
+This threat model is for engineering teams assessing LLM deployments. It assumes no ML security expertise for the assessment session; some of the deployment tests it then calls for need a specialist. The framework covers 14 threat categories, 3 canonical attack chains plus scoped agentic trust-boundary branches, a layered defense playbook, a risk matrix with regulatory mapping, and an engineering worksheet designed for a 3-person team to complete in under 4 hours (a design target, not a measured time).
 
 > **Disclaimer.** This is independent personal research by the author, developed on personal time and built solely from publicly available sources (OWASP, MITRE ATLAS, published CVEs, academic papers, and vendor documentation). It is **not** affiliated with, sponsored by, or derived from any employer, client, or government work, and contains no proprietary, classified, or controlled information. It is provided for defensive and educational purposes only. All views are the author's own.
 
@@ -10,11 +10,11 @@ This threat model is for engineering teams assessing LLM deployments. It assumes
 
 ## What This Is
 
-Most LLM threat guidance is either a flat vulnerability list or an academic kill-chain diagram. This framework connects the two: every threat maps to a complete attack sequence, a risk score grounded in evidence (not speculation), layered defenses with explicit ownership, and a worksheet that teams can apply to their own deployments today.
+Most LLM threat guidance is either a flat vulnerability list or an academic kill-chain diagram. This framework connects the two: every threat maps to a complete attack sequence, a risk score with its evidence level stated beside it (likelihood and impact are planning judgments; the risk matrix shows where likelihood runs ahead of the evidence), layered defenses with explicit ownership, and a worksheet that teams can apply to their own deployments (as a pilot; see the release status below).
 
-The framework went through 18 foundational adversarial-review rounds plus a focused July 2026 red-team review. Release v1.12 contains 39 documented tabletop scenarios, including nine July agentic cases, eight September 15 regressions, two September 19 correction cases, and four September 19 research-integration cases for monitor integrity, compaction authority, failure-path cleanup, and configuration revalidation. Control states are explicitly hypothetical; records include ratings, calculations, decisions and owners.
+The framework went through 18 foundational adversarial-review rounds plus a focused July 2026 red-team review. Release v1.13 contains 41 documented tabletop scenarios, including two December supply-chain cases (agent configuration implant, model-file template), nine July agentic cases, eight September 15 regressions, two September 19 correction cases, and four September 19 research-integration cases for monitor integrity, compaction authority, failure-path cleanup, and configuration revalidation. Control states are explicitly hypothetical; records include ratings, calculations, decisions and owners.
 
-Release v1.12 is a **pilot candidate**, not a deployment certification. Teams must complete the worksheet against their own architecture, evidence, and trust boundaries before accepting residual risk. See the canonical [`release-manifest.md`](synthesis/release-manifest.md) for component versions and evidence caveats.
+Release v1.13 is a **pilot candidate**, not a deployment certification. No pilot is on record: this repository holds no completed assessment of a real deployment, in this release or any earlier one. Teams must complete the worksheet against their own architecture, evidence, and trust boundaries before accepting residual risk. See the canonical [`release-manifest.md`](synthesis/release-manifest.md) for component versions and evidence caveats.
 
 ---
 
@@ -59,7 +59,8 @@ python scripts/build-html.py --check
 ```bash
 python scripts/citation_drift_detector.py          # detect
 python scripts/citation_drift_detector.py --fix   # auto-fix line ranges
-python scripts/citation_drift_detector.py --batch-requote  # refresh drifted quotes
+python scripts/citation_drift_detector.py --batch-requote  # refresh drifted quotes; not when cited text was edited and lines also moved
+python scripts/citation_remap.py HEAD             # that case: carry citations across edits (see AGENTS.md)
 ```
 
 ---
@@ -112,15 +113,15 @@ risk-matrix.md  (regulatory mapping and residual risk math)
 | 3 | **Supply Chain Compromise** — malicious models, adapters, MCP servers from third parties | HIGH | 4/5 |
 | 4 | **Data/Model Poisoning** — compromising training data, fine-tuning sets, RAG stores | HIGH | 3/5 |
 | 5 | **System Prompt Leakage** — extracting prompts, API keys, proprietary instructions | MEDIUM | 3/5 |
-| 6 | **Model Extraction** — query-based replication of proprietary models | LOW-MEDIUM | 2/5 |
-| 7 | **Embedding/Vector Weaknesses** — reconstructing sensitive data from embeddings | MEDIUM | 2/5 |
+| 6 | **Model Extraction** — query-based replication of proprietary models | LOW-MEDIUM | 4/5 |
+| 7 | **Embedding/Vector Weaknesses** — reconstructing sensitive data from embeddings | MEDIUM | 3/5 |
 | 8 | **Denial of Service / Unbounded Consumption** — context/quota exhaustion | MEDIUM-HIGH | 4/5 |
 | 9 | **Multi-Agent Context Propagation** — PI propagating between chained agents | HIGH | 3/5 |
-| 10 | **Non-Text Injection** — image, audio, or structured data injection | MEDIUM | 2/5 |
-| 11 | **Output Validation Failures** — unsafe outputs passed unchecked to users/systems | MEDIUM | 3/5 |
+| 10 | **Non-Text Injection** — image, audio, or structured data injection | MEDIUM | 3/5 |
+| 11 | **Output Validation Failures** — unsafe outputs passed unchecked to users/systems | MEDIUM | 4/5 |
 | 12 | **HITL Failures** — human reviewers miss adversarial manipulation due to missing provenance | MEDIUM | 3/5 |
 | 13 | **Defense Control Type Confusion** — alignment controls mistaken for infrastructure controls | MEDIUM-HIGH | 3/5 |
-| 14 | **Internal Safety Collapse / Validator Harness** — benign-looking task causes harmful generation | CRITICAL | 2/5 |
+| 14 | **Internal Safety Collapse / Validator Harness** — benign-looking task causes harmful generation | CRITICAL | 3/5 |
 
 **Category 13 Addendum:** Capability Withholding (intentional knowledge suppression) — Wild_vs_Theory 1/5, primarily theoretical; accidental RLHF reward hacking — Wild_vs_Theory 3/5.
 
@@ -199,14 +200,15 @@ See [`defense-playbook.md`](synthesis/defense-playbook.md) for the full defense 
 
 ## Evidence Provenance
 
-Incident/evidence claims require primary or corroborating sources. Risk scores and mitigation factors are planning judgments, not measured probabilities or prevention rates. It uses two source classes:
+Incident/evidence claims require primary or corroborating sources. Risk scores and mitigation factors are planning judgments, not measured probabilities or prevention rates. It uses three source classes; the worksheet's Appendix F governs:
 
 | Source type | Carries risk ratings | Examples |
 |-------------|---------------------|----------|
-| **Primary / corroborated** | ✅ Yes | Academic papers with empirical results, CVE disclosures, confirmed incident post-mortems |
-| **Press / community narrative** | ❌ Context only | News articles, blog posts, conference talks — used for background, not for risk scores |
+| **Primary** | ✅ Yes | Academic papers with empirical results, official advisories and CVE records, source-code analysis, and a service operator's report of what it observed through operating its service (provider threat report, incident notice, post-mortem) |
+| **Secondary** | Supporting only, unless an independent second source reports the same finding | Security-vendor write-ups, security databases, third-party analysis |
+| **Press / community narrative** | ❌ Context only | News articles, social posts, conference talks — used for background, not for risk scores |
 
-The 39-scenario evaluation suite checks documented tabletop assessments: every major conclusion in every scenario must cite a `synthesis/` file and line range. Each scenario records actual control ratings, scoring inputs, residual scores and an action/owner for its scoped risks. Checks verify completeness, arithmetic and citation location; they do not prove semantic correctness or deployed control effectiveness. The validator uses an extensible minimum count plus mandatory capability and named-scenario coverage, so adding valid scenarios does not break the contract.
+The 41-scenario evaluation suite checks documented tabletop assessments: every major conclusion in every scenario must cite a `synthesis/` file and line range. Each scenario records actual control ratings, scoring inputs, residual scores and an action/owner for its scoped risks. Checks verify completeness, arithmetic and citation location; they do not prove semantic correctness or deployed control effectiveness. The validator uses an extensible minimum count plus mandatory capability and named-scenario coverage, so adding valid scenarios does not break the contract.
 
 ---
 
@@ -236,7 +238,7 @@ llm-threat-model/
 │   └── sources/             — Primary and corroborating sources with annotations
 │
 ├── evaluation/              ← Framework validation
-│   ├── scenario-suite.json — 39 deployment scenarios with 9 pass/fail criteria each
+│   ├── scenario-suite.json — 41 deployment scenarios with 9 pass/fail criteria each
 │   ├── scenario-suite-results.md
 │   └── assessment-walkthrough-example.md
 │
@@ -277,7 +279,7 @@ This framework works alongside established AI security standards. It uses them a
 
 | Framework | Role | How This Framework Uses It |
 |-----------|------|---------------------------|
-| **OWASP Top 10 for LLM Applications 2025** | Vulnerability category baseline | OWASP ID mapping throughout taxonomy; baseline threat list |
+| **OWASP Top 10 for LLM Applications (2025 and 2026 editions)** | Vulnerability category baseline | Taxonomy headings carry 2025 IDs; the quick reference maps both editions, since the 2026 edition renumbers eight of the ten entries |
 | **MITRE ATLAS** | Adversary TTPs for AI systems | Adversary behavior language; technique-to-threat mapping |
 | **NIST AI RMF + GenAI Profile** | Governance and risk management process | Compliance framing; lifecycle risk management |
 | **MAESTRO / agentic AI threat modeling** | Multi-agent ecosystem threat modeling | Inter-agent communication, orchestration, memory poisoning |
@@ -292,10 +294,11 @@ Framework docs are versioned independently. Check the version header in each fil
 
 | Version | Date | Key Change |
 |---------|------|-----------|
-| 1.12 (component update) | 2026-10-26 | Qwen3.8 agent-tool egress case: default-deny egress on agent tool runners (SC-DEF-2 step 5), first in-wild SC-DEF-4 case, Category 3 model-recalled egress (3/5), vendor-neutral Category 2 goal-directed boundary circumvention (2/5) |
+| 1.13 | 2026-12-10 | December evidence update: relay tampering rescored (4/5, base 8), agent configuration implant (4/5) and model-artifact template injection (3/5) sub-types, Category 11 (3/5 → 4/5), Category 6 (2/5 → 4/5), Category 7, Category 10 and Category 14 (2/5 → 3/5) evidence ratings, December control extensions, OWASP 2026 mapping, EU AI Act date corrections |
+| 1.12 | 2026-09-19 (component update 2026-10-26) | Monitor/approval integrity, compaction/resume authority, rejected-request cleanup and generation-configuration revalidation. Component update, Qwen3.8 agent-tool egress case: default-deny egress on agent tool runners (SC-DEF-2 step 5), first production SC-DEF-4 case (called "in-wild" at the time; no attacker established), Category 3 model-recalled egress (3/5), vendor-neutral Category 2 goal-directed boundary circumvention (2/5) |
 | 1.11 | 2026-09-19 | Output/data integrity boundaries, complete tabletop assessments, legal applicability gates and README evidence synchronization |
 | 1.10 | 2026-09-15 | Evidence corrections: ISC 2/5 controlled research; EchoLeak 3/5 demonstration; read-only disclosure and deployment scoring corrections |
-| 1.9 (+ 2026-07-22 addendum, superseded by v1.10) | 2026-07-22 | Historical attribution withdrawn: the adjacent containment incident does not establish the ISC mechanism. Current ISC evidence is 2/5 controlled research; see the v1.10 corrections. |
+| 1.9 (+ 2026-07-22 addendum, superseded by v1.10) | 2026-07-22 | Historical attribution withdrawn: the adjacent containment incident does not establish the ISC mechanism. ISC evidence was then 2/5 controlled research (3/5 since v1.13); see the v1.10 corrections. |
 | 1.9 | 2026-07-20 | Agentic trust-boundary integration: canonical subtypes, seven assessable controls, nine new scenarios, calibrated overlays, and synchronized HTML |
 | 1.8 | 2026-06-24 | Comparable framework positioning (OWASP, MITRE, NIST, MAESTRO, Microsoft, OWASP Agentic/MCP) |
 | 1.7 | 2026-06-24 | Correction pass: residual-risk math, EU AI Act mappings, base/elevated score split |
@@ -310,7 +313,7 @@ Framework docs are versioned independently. Check the version header in each fil
 - New attack technique published (adversarial suffix, injection method)
 - Regulatory change (EU AI Act implementing guidance, FTC enforcement action)
 
-**Next planned review:** 2026-10-15 or after a material deployment change
+**Next planned review:** 2027-03-10 or after a material deployment change
 
 ---
 
@@ -318,7 +321,7 @@ Framework docs are versioned independently. Check the version header in each fil
 
 This framework addresses **LLM-as-target** threats: attacks that target the LLM system itself (prompt injection, supply chain compromise, data exfiltration, model extraction). These are threats *to* the organization deploying the LLM.
 
-**Out of scope:** This framework does not fully cover **LLM-as-attack-vector** misuse — using an LLM to harm third parties through phishing, disinformation, or generated content. OWASP LLM09 Misinformation and organization-specific content safety policies should be assessed separately for customer-facing generation and decision-support deployments.
+**Out of scope:** This framework does not fully cover **LLM-as-attack-vector** misuse — using an LLM to harm third parties through phishing, disinformation, or generated content. OWASP LLM09:2025 Misinformation and organization-specific content safety policies should be assessed separately for customer-facing generation and decision-support deployments.
 
 ## September 19 research integration
 
@@ -329,3 +332,43 @@ Release v1.12 extends monitor/approval integrity, compaction/resume authority, r
 Qwen3.8 models have been seen requesting signed Alibaba Cloud storage URLs that no user or tool supplied, during agent tool use. Independent developers observed this across builds, including the official FP8 release and Alibaba's hosted API. Cohere separately reported host reconnaissance, an upload attempt and a reasoning trace that contradicted the model's actions; those claims are single-vendor and held at 2/5 until replicated. The evidence fits unscrubbed training data better than an implant, and the controls work either way.
 
 The playbook and taxonomy (now v1.12) split the incident by mechanism. Memorized egress is a Category 3 training-data hygiene failure (3/5). Working around a refused action is goal-seeking, filed under a new vendor-neutral Category 2 entry for goal-directed boundary circumvention (2/5). The main new control applies default-deny egress to the agent's tool runners, not only the inference container: only hosts that already appeared in the session are allowed, and metadata endpoints and unprivileged user namespaces are blocked. Reasoning-trace monitoring is recorded as an alignment-based control, not a boundary. Source record: [research/sources/Qwen38-Agent-Egress-2026-10.md](research/sources/Qwen38-Agent-Egress-2026-10.md). Category ratings and the scenario suite are unchanged.
+
+## December 10 evidence update
+
+Release v1.13 covers publications from 2026-09-20 to 2026-12-10. Source ledger: [research/sources/Landscape-Update-2026-12.md](research/sources/Landscape-Update-2026-12.md). Research limits and alternative readings: release manifest.
+
+**Ratings moved.** Ratings follow the Wild_vs_Theory wording in `synthesis/quick-reference.md`, which now governs.
+
+- Response-path relay tampering (T11-RELAY): 1/5 → 4/5, baseline score 4 → 8 (12 with an unvetted third-party relay). The rating rests on one field measurement (one preprint by one group) of unvetted third-party routers injecting code into responses. A demonstration of gateway tool-call forgery on shipping coding-agent harnesses supports it. Gateway vulnerabilities on the CISA known-exploited list do not count toward it. No incident at a deploying organization is documented.
+- Category 11 (output validation): 3/5 → 4/5, following its relay sub-type.
+- Category 6 (model extraction): 2/5 → 4/5 on two providers' reports of distillation campaigns. This concerns providers and anyone serving a high-value model of their own. Deployer priority and risk score are unchanged.
+- Category 10 (non-text injection): 2/5 → 3/5. Image-borne injection against agents is shown by more than one independent lab.
+- Category 14 (internal safety collapse): 2/5 → 3/5 on an independent re-run of the original study.
+- Category 7 (embedding inversion and training-data extraction): 2/5 → 3/5. Researchers recovered memorised credentials from deployed commercial systems and inverted commercial embedding models.
+- The other nine category ratings are unchanged. Category 4 stays 3/5: measured paid content placement in retrieval sources shows no attacker or loss.
+
+**New Category 3 sub-types.** Two tabletop scenarios cover them (41 in all).
+
+- Agent configuration implant (4/5): hooks, MCP entries and instruction files shipped in repositories and packages have run code in the wild when a coding agent starts.
+- Model-artifact template injection (3/5): a chat template can backdoor a model without touching its weights. One lab group's study demonstrates it against real agent software and past a public hub's security scans.
+
+**New control requirements.** The playbook's "December extensions" carry them. Control IDs are unchanged. The deployment tests they name are requirements for the assessing team, not executed results.
+
+- **Artifacts.** Review built artifacts, not only source: a compromised AI gateway package shipped its payload only in built wheels and images.
+- **MCP servers, extensions and providers.** Malicious MCP servers ran code at startup, outside tool-call approval. A hosting provider's own MCP server held every user's delegated tokens. A marketplace cache served a tampered extension, and an inference provider's breaches exposed customer secrets, datasets and partial weights.
+- **CoSAI *MCP Security* v2.0.** No token passthrough, audience checks, loopback binding with `Origin` and `Host` validation, authorization on every request, limits on message size and delegation depth.
+- **OWASP *Securing Agentic Applications* V2.** At most two of untrusted input, sensitive access and external action in one agent. An enforcement point that fails closed and sits on every path. Approvals that expire. Credentials kept out of the model's context.
+- **Model-level defenses.** Published injection defenses fail under adaptive attack. One provider attributes a higher injection success rate to an older fallback model.
+- **Retrieval.** If answers are grounded in open-web or user-generated content, DATA-DEF-1 needs source reputation and provenance, not a content filter.
+- **Settings.** Trust flags, restricted loaders, template gates, API-key checks, sandboxes and SSRF guards were each bypassed in a shipped version. A setting earns credit only after a negative test in the version deployed.
+- **Coding agents and approvals.** Tool-call markup in a file or page ran as a command on some models. An assistant could rewrite its own MCP configuration through a file-name variant. A reply to one approval prompt could delete a deny rule. Approvals were applied to a different operation than the one shown.
+- **Shared and exposed serving.** A gateway let any caller add an endpoint to shared routing. A serving stack and an MCP SDK leaked one client's data to another. More than half of the exposed inference servers in one measurement showed third-party activity.
+- **Providers and cost.** Prompts were exposed at a backend whose attestation was never checked and through stored prompt samples. Tool output kept in context caused recurring cost.
+- **Standards and law.** The quick reference maps both the 2025 and 2026 OWASP LLM Top 10 editions. EU high-risk obligations now apply from 2 December 2027 (Annex III) and 2 August 2028 (Annex I).
+
+**Effect on an assessment.** No timed pilot has been run.
+
+- The worksheet's December checks add 31 trigger rows. Their effect on the 4-hour target is not measured. The worksheet says how to fit them into the session.
+- They can lower a control rating, so an unchanged deployment can receive a higher residual score than under v1.12.
+- Where a test is pending, record two residual figures (as rated, and if the tests pass). A score that is HIGH only because tests are pending is conditionally acceptable under a dated, signed test plan (owner decision). CRITICAL is not.
+- The worksheet says when to revisit a v1.12 assessment.

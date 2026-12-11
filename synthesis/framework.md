@@ -1,17 +1,51 @@
 # LLM Threat Modeling Framework
 
-**Version:** 1.12 (September research integration)
-**Date:** 2026-09-19
-**Status:** Living document — v1.12 reviewed corpus; deployment-specific assessment required
-**Framework target:** Pilot-ready: 3-person engineering team, no ML security expertise, completes assessment in under 4 hours
+**Version:** 1.13 (December evidence update)
+**Date:** 2026-12-10
+**Status:** Living document — v1.13 reviewed corpus; deployment-specific assessment required
+**Framework target:** Pilot-ready: 3-person engineering team, no ML security expertise, completes assessment in under 4 hours (design target; not a measured time; the deployment tests the worksheet lists are follow-up work, and some need specialist skill)
 
+
+## v1.13 Revision Notes (December Evidence Update — 2026-12-10)
+
+Evidence window 2026-09-20 to 2026-12-10. Source ledger, reading method, limits and exclusions: `research/sources/Landscape-Update-2026-12.md` (summary: release manifest). Review record: `review/review-panel-2026-12-10.md`.
+
+| Change | Type | Where |
+|---|---|---|
+| T11-RELAY evidence 1/5 → 4/5; risk overlay 4/8 → 8/12; "provisional" label removed | Revised rating and score | Taxonomy, risk matrix, worksheet, attack trees, surface catalog, SCN-23 |
+| Category 11 evidence 3/5 → 4/5, following its relay sub-type | Revised rating | Taxonomy, README, structured data |
+| Category 4 evidence held at 3/5: measured paid content placement in retrieval sources shows no attacker or loss | Rating held | Taxonomy; source note section 4 |
+| Category 6 evidence 2/5 → 4/5 on provider-reported distillation campaigns against production models | Revised rating | Taxonomy, README, structured data; source note section 4 |
+| Category 10 and T10-CUA evidence 2/5 → 3/5 and Category 14 evidence 2/5 → 3/5 on results from more than one independent lab; Category 7 evidence 2/5 → 3/5 on demonstrations against deployed commercial systems. The scale's 3/5 bar, both routes, applied to every item rated 2/5 | Revised rating | Taxonomy, README, structured data, risk matrix, playbook, quick reference, worksheet; source note section 4 |
+| Agent configuration implant (4/5) and model-artifact template injection (3/5) | New Category 3 sub-types | Taxonomy, attack trees (Chain B extensions), surface catalog, worksheet 2.7 |
+| Installed-artifact integrity, agent configuration as protected executable input, inference-engine administration, gateway and key hardening, memory substitutes, MCP issuer binding, adaptive evaluation, fallback-model inventory, monitor coverage | Extensions to existing controls; no new control IDs | Defense playbook "December extensions", quick reference, worksheet Section 2.7 rows, routing rows, BASE_RISK lookup and PARTIAL definitions (SC-DEF-1, SC-DEF-2, PI-DEF-1, PI-DEF-3, SKILL-DEF-1, CUA-DEF-1, RELAY-DEF-1, DET-DEF-3) |
+| In-wild MCP server, agent extension, model hub, inference provider and key-theft cases (D44–D54) | Evidence and control extensions | Defense playbook "December extensions", taxonomy December update, quick reference |
+| Sixth-search evidence (D57–D80): settings not enforced in shipped versions, tool-call markup executed from read content, configuration path variants, approval replies that change policy, gateway shared routing, tenant isolation in serving, open-web grounding and retrieval filters | Evidence and control extensions | Defense playbook "December extensions" (now also DATA-DEF-1, PI-DEF-2, PI-DEF-4 and AGENCY-DEF-2), worksheet December deployment checks, quick reference |
+| Worksheet: how the December deployment checks fit around an assessment session (triggers and existing evidence in the session; tests carried as remediation items; not timed) | Usage note | Worksheet, purpose line and December deployment checks; release manifest caveats |
+| Worksheet: two residual figures where a December test is pending (as rated, and if the tests pass); a HIGH residual caused only by pending tests is conditionally acceptable under a dated, signed test plan, and CRITICAL is not (owner decision, 2026-12-10); rows whose tests need specialist skill named; when to revisit a v1.12 assessment | Decision rule and usage note | Worksheet, Section 5.1, Appendix E Step 4 and December deployment checks; release manifest caveats |
+| MCP requirements from CoSAI *MCP Security* v2.0, read at source (token passthrough, audience, loopback binding and origin checks, per-request authorization, size and delegation limits, elicitation, server inventory) | Control extension | Defense playbook "December extensions" (MA-DEF-1 / MA-DEF-3), worksheet MCP rows, quick reference; source note F08 |
+| Agentic application requirements from OWASP *Securing Agentic Applications* V2, read at source (capability composition, fail-closed enforcement on every path, duplicate-key rejection, expiring approvals and catalog drift, run-time prompt and tool hashes, credentials out of model context, dedicated browser profile, destructive-operation blocks, containment snapshot, agent identity lifecycle) | Control extension | Defense playbook "December extensions" ("Agentic application guidance read at source"), worksheet December checks, quick reference; source note F10 |
+| Seventh-search evidence (D81–D96): provider prompt-exposure incidents, a second field report of relay tampering, approval binding, retained tool output as recurring cost, behaviour that differs by inference stack | Evidence and control extensions | Defense playbook "December extensions" (now also DOS-DEF-1 / DET-DEF-2 and SC-DEF-4), worksheet December deployment checks, quick reference |
+| Fallback/routed models and model-authored policy recorded as control-type confusions | New Category 13 notes | Taxonomy |
+| Lab evidence for agent backdoors added to the SC-DEF-4 gap; Qwen3.8 follow-up (routify recall replicated independently, upload variant not) | Evidence, ratings unchanged | Playbook SC-DEF-4, Qwen source note |
+| Wild_vs_Theory scale: the `quick-reference.md` wording governs and the worksheet's Appendix F table repeats it; category ratings follow the evidence for each category's own mechanism; Appendix F's provenance table names a service operator's report as primary for what the operator observed through its service | Rule decision | Quick reference, worksheet Appendix F, taxonomy, source note section 4, `scripts/test_corpus_coherence.py` |
+| Two relay rules from the previous release replaced: the 1/5 cap on single-preprint evidence for T11-RELAY, and elevation only after replication in the assessed relay path | Rule change | Taxonomy T11-RELAY, risk-matrix relay row; both quoted in the source note, section 4 |
+| Category 4 rating line: the label "4/5, same attack" for instruction-carrying RAG poisoning removed (it borrowed Category 1's evidence); Category 4 stays 3/5 | Revised path label | Taxonomy Category 4; source note section 4 |
+| Worksheet carries every December playbook extension: December deployment checks table, SC-DEF-1 and SC-DEF-2 criteria, hosted-provider checklist, Appendix C brought in line with Section 3 | Worksheet sync | Assessment template |
+| Two tabletop scenarios for the new Category 3 sub-types (41 total) | New scenarios | `evaluation/scenario-suite.json`, `evaluation/scenario-suite-results.md` |
+| OWASP Top 10 for LLM Applications 2026 renumbering and widened entries | Mapping | Quick reference carries both editions and notes where added scope is assessed; taxonomy headings keep 2025 IDs with a note |
+| EU AI Act dates after Regulation (EU) 2026/1744; first harmonised standard; US federal procurement order | Regulatory mapping | Risk matrix; `research/sources/EU-AI-Act-Enforcement-2026.md` corrected |
+| Worksheet Section 4 evidence column for Prompt Injection and Excessive Agency corrected to 4/5, and their confidence label changed from MEDIUM to HIGH | Sync with September calibration (September sources not re-read) | Assessment template |
+| MITRE ATLAS counts corrected to data release v2026.11 | Research note | `research/sources/MITRE-ATLAS.md`, `research/concepts/MITRE-ATLAS.md` |
+
+Not changed: nine of the fourteen category ratings, the three canonical chains, control IDs, and the residual formula. The worksheet's December checks can lower a control rating, which raises an unchanged deployment's residual score relative to v1.12 (release manifest). SCN-23-RELAY's expected relay score is base 8, elevated 12. Its assessed outcome is unchanged because the scenario already scored the reachable Excessive Agency path at 16. No new field evidence was found for an in-the-wild agent worm, for ISC, or for the Qwen3.8 upload variant. Reports of attackers using agents as tools, and containment incidents without an external attacker, are out of scope (exclusions: source note).
 
 ## Component Update Notes (Agent-Tool Egress — 2026-10-26)
 
 Component update inside the v1.12 release; `defense-playbook.md` and `threat-taxonomy.md` move to v1.12.
 
 - SC-DEF-2 step 5: default-deny egress from agent tool runners, a host-provenance gate, metadata-endpoint and unprivileged-namespace blocks. Inference-container isolation alone does not cover model-chosen tool requests.
-- SC-DEF-4 gains its first in-wild case (Qwen3.8 model-recalled tool egress) and Category 3 a matching sub-type, rated 3/5. The Cohere-only reconnaissance/upload variant is held at 2/5. Category ratings are unchanged.
+- SC-DEF-4 gains its first production case (Qwen3.8 model-recalled tool egress; no attacker is established) and Category 3 a matching sub-type, rated 3/5. The Cohere-only reconnaissance/upload variant is held at 2/5. Category ratings are unchanged.
 - Category 13 records reasoning-trace monitoring as an alignment-based control.
 - Category 2 adds goal-directed boundary circumvention (model-agnostic, 2/5) with an AGENCY-DEF-1 note. The Qwen3.8 incidents are split by mechanism: memorized egress stays in Category 3; workarounds of refused actions go to Category 2.
 - Source record and confirmed/unconfirmed split: `research/sources/Qwen38-Agent-Egress-2026-10.md`. Scenario suite unchanged.
@@ -71,7 +105,7 @@ This version resolves the red-team review findings in `review/red-team-2026-06-2
 | Taxonomy numbering drift after ISC insertion | CRITICAL | Restored OWASP-aligned Categories 1–13 and moved ISC to Category 14; updated `Cat N` references. |
 | ISC missing from operational workflow | CRITICAL | Added ISC to risk matrix, priority summary, quick reference, and assessment worksheet. |
 | Risk tier contradictions | CRITICAL | Moved purchased PI template attack to High and Defense Control Type Confusion to Medium. |
-| OWASP 2025 mapping drift | HIGH | Corrected DoS to LLM10 Unbounded Consumption and clarified OWASP ID mapping. |
+| OWASP 2025 mapping drift | HIGH | Corrected DoS to LLM10:2025 Unbounded Consumption and clarified OWASP ID mapping. |
 | Stale quick reference / status drift | HIGH | Synced quick reference and release status with current taxonomy. |
 
 ## v1.1 Revision Notes (from Round 2 adversarial stress-test)
@@ -143,7 +177,7 @@ This version incorporates Round 12 research findings into framework documents (d
 
 This framework addresses **LLM-as-target** threats: attacks that target the LLM system itself (prompt injection, supply chain compromise, data exfiltration, model extraction). These are threats *to* the organization deploying the LLM.
 
-**Adjacent but out of scope:** This framework primarily addresses **LLM-as-target** threats. It includes OWASP LLM10 Unbounded Consumption where the LLM deployment itself is exhausted or financially harmed. It does not fully cover broader **LLM-as-attack-vector** misuse where an adversary uses an LLM to harm third parties through phishing, disinformation, or other generated content. OWASP LLM09 Misinformation and organization-specific content safety policies should be assessed separately for customer-facing generation and decision-support deployments.
+**Adjacent but out of scope:** This framework primarily addresses **LLM-as-target** threats. It includes OWASP LLM10:2025 Unbounded Consumption where the LLM deployment itself is exhausted or financially harmed. It does not fully cover broader **LLM-as-attack-vector** misuse where an adversary uses an LLM to harm third parties through phishing, disinformation, or other generated content. OWASP LLM09:2025 Misinformation and organization-specific content safety policies should be assessed separately for customer-facing generation and decision-support deployments.
 
 ---
 
@@ -211,7 +245,7 @@ This framework addresses the seven systemic weaknesses identified by the Reviewe
 ## Core Framework Principles
 
 ### Principle 1: Prompt Injection is the premier threat
-Prompt injection tops every credible LLM threat ranking (OWASP LLM01, MITRE ATLAS, Arcanum PI Taxonomy) because it exploits the fundamental value proposition of LLMs — instruction following — against the system. **RAG and fine-tuning do not eliminate this risk** because they operate at the training/output level, not the instruction hierarchy level.
+Prompt injection tops every credible LLM threat ranking (OWASP LLM01:2025, MITRE ATLAS, Arcanum PI Taxonomy) because it exploits the fundamental value proposition of LLMs — instruction following — against the system. **RAG and fine-tuning do not eliminate this risk** because they operate at the training/output level, not the instruction hierarchy level.
 
 **However:** RAG with context labeling + privilege separation reduces attack surface even if it doesn't eliminate exploitability. The goal is **reduction**, not false certainty.
 
@@ -363,6 +397,8 @@ Map obligations only after determining jurisdiction, intended use, high-risk cla
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.13 | 2026-12-10 | December evidence update: relay tampering rescored (4/5, 8/12), agent configuration implant and model-artifact template sub-types, December control extensions, OWASP 2026 mapping, EU date corrections. |
+| 1.12 | 2026-09-19 (component update 2026-10-26) | Monitor/approval integrity, compaction/resume authority, rejected-request cleanup, generation-configuration revalidation; Qwen3.8 agent-tool egress case. |
 | 1.11 | 2026-09-19 | Output/data boundaries, complete tabletop records, legal scope gates and entry-point coherence. |
 | 1.9 | 2026-07-20 | Integrated evidence-calibrated agentic trust-boundary subtypes, controls, worksheet routing, nine scenarios, structured/HTML synchronization, and one release manifest. |
 | 1.8 | 2026-06-24 | Added comparable-framework positioning for OWASP LLM/GenAI, MITRE ATLAS, NIST AI RMF GenAI Profile, MAESTRO, Microsoft agentic failure taxonomy, OWASP Agentic/MCP guidance, and classic threat-modeling methods. |
@@ -376,7 +412,7 @@ Map obligations only after determining jurisdiction, intended use, high-risk cla
 | 1.0 | 2026-06-17 | Initial framework — addresses Reviewer Round 1 critiques |
 
 ### Next planned update
-2026-10-15 or after a material deployment change
+2027-03-10 or after a material deployment change
 
 ---
 
@@ -400,5 +436,5 @@ Map obligations only after determining jurisdiction, intended use, high-risk cla
 ---
 
 **Framework prepared by:** Synthesizer (LLM Threat Modeling project)
-**Date:** 2026-09-19
-**Status:** Version 1.11 reviewed corpus; team-specific assessment and sign-off required
+**Date:** 2026-12-10
+**Status:** Version 1.13 reviewed corpus; team-specific assessment and sign-off required

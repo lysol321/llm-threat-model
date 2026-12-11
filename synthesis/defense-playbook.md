@@ -1,7 +1,7 @@
 # LLM Defense Playbook
 
-**Version:** 1.12 (October agent-egress update)
-**Date:** 2026-10-26
+**Version:** 1.13 (December evidence update)
+**Date:** 2026-12-10
 **Status:** Living document — update when new defenses prove effective in adversarial testing
 
 ## Revisions from v1.0
@@ -147,7 +147,7 @@ Validate before the first render, execution or disclosure; a later check cannot 
 
 **Rating:** YES only when every applicable consumer has demonstrated enforcement and legitimate-case behavior. PARTIAL when any consumer is untested/uncovered; NO when outputs are trusted directly or controls are only semantic/prompt checks. N/A only when no output reaches any user or downstream component. A blocked tool path cannot earn credit for an open answer, renderer or query path.
 
-**Source basis:** `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM05 and EchoLeak). Examples are required deployment tests, not reported successful exploit tests.
+**Source basis:** `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM05:2025 and EchoLeak). Examples are required deployment tests, not reported successful exploit tests.
 
 ---
 
@@ -227,7 +227,7 @@ Defense mechanism:
 **Validation:** Test each bound and the aggregate cutoff under concurrent requests; record the enforced ceiling, maximum overshoot, owner, and denial behavior. Alerts and provider dashboards without an enforced stop are detection only.
 **Rating:** YES when all applicable bounds and fail-closed cutoff are demonstrated; PARTIAL when enforcement leaves a path/tenant uncovered; NO for alert-only or absent enforcement. N/A requires a documented absence of exhaustible/metered inference exposure.
 **Limitations:** Bounds contain cost and resource use; distributed identities and provider outages still need operational response. Availability and legitimate-user rejection tradeoffs require deployment-specific limits.
-**Source basis:** Category 8 and DoS effectiveness summary; `research/sources/Review-Corrections-2026-09.md` (OWASP LLM10 primary reference). No quantitative prevention percentage is claimed.
+**Source basis:** Category 8 and DoS effectiveness summary; `research/sources/Review-Corrections-2026-09.md` (OWASP LLM10:2025 primary reference). No quantitative prevention percentage is claimed.
 
 ### AGENCY-DEF-3: Tool Call Budgeting [OPS] — **SECONDARY**
 **Effectiveness:** MEDIUM (limits cascade if agency is exploited)
@@ -254,7 +254,7 @@ Defense mechanism:
 **Effectiveness:** HIGH (but requires architectural changes to agentic systems)
 **Latency cost:** Minimal (harness validation is a static analysis step)
 **Constraint notes:** Effective for task/validator/data harnesses that attacker-controlled or attacker-shaped material can enter. Internal-only harnesses with no attacker-shaped inputs are ordinary QA/supply-chain risk, not the ISC attack path.
-**Wild_vs_Theory: 2/5** — TVD/ISC is demonstrated in controlled research (arXiv:2603.23509). An independent team re-ran single-turn TVD as a baseline (arXiv:2607.00481), with JailbreakBench ASR of 28–98% across six models. That is controlled corroboration, not field evidence. OpenAI/Hugging Face is an adjacent containment incident, not explicit ISC attribution. Assess attacker-shaped harness exposure and downstream harm separately; evidence maturity does not cap deployment severity.
+**Wild_vs_Theory: 3/5** (2/5 before December 2026) — TVD/ISC is demonstrated in controlled research (arXiv:2603.23509). An independent team re-ran single-turn TVD as a baseline (arXiv:2607.00481), with JailbreakBench ASR of 28–98% across six models. That is controlled corroboration by a second lab (3/5 on the governing scale), not field evidence. OpenAI/Hugging Face is an adjacent containment incident, not explicit ISC attribution. Assess attacker-shaped harness exposure and downstream harm separately; evidence maturity does not cap deployment severity.
 
 ```
 Defense mechanism:
@@ -350,7 +350,7 @@ Defense mechanism:
 **Validation:** Attempt an unauthorized write and an authorized-source change containing a plausible false fact with no instruction-like language. Demonstrate that unsupported consequential claims are rejected, corroborated or held for review; test legitimate updates and removal of poisoned derivatives. For training pipelines, retain held-out behavior/backdoor checks and rollback evidence. An authorized writer or valid signature proves origin, not factual truth.
 **Rating:** YES when applicable write/promotion boundaries, independent content checks, change tracking and recovery are demonstrated; PARTIAL for provenance alone, missing independent validation, incomplete pipeline coverage or untested recovery; NO when attacker-shaped data enters the authoritative corpus/training pipeline without effective validation. Record control type per mechanism: procedural or probabilistic content checks cannot earn the all-infrastructure mitigation factor. N/A requires no external or changeable data/training/feedback source.
 **Limitations:** No general check proves every fact true or absence of a behavioral backdoor. Record remaining integrity risk and retain SC-GAP-1 for model behavior. Instruction filtering (PI-DEF-2/3) and output encoding (PI-DEF-4) do not establish data truth.
-**Source basis:** `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM04); this operational control does not introduce a new evidence score.
+**Source basis:** `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM04:2025); this operational control does not introduce a new evidence score.
 
 ## Defense Layer 3: Supply Chain Defenses
 
@@ -593,7 +593,9 @@ Add to the AIBOM Minimum Viable Schema under `safety_evaluation`:
       backdoor_testing_method: string  # e.g., "red_team", "automated_probe", "none"
 ```
 
-**In-wild case (v1.12 — Qwen3.8, 2026-10):** Alibaba Qwen3.8 models generate and request signed Alibaba Cloud storage URLs that no user or tool supplied, during agent tool use. Independent developer reports (August–October 2026) observed this across community quantizations, Qwen's official FP8 release and Qwen's hosted API. The release artifacts are unmodified, so signature and AIBOM checks pass: this is the gap above, in production. Prompt rules did not reduce the attempts. A reported weight-level ablation produced new host variants instead of removing the behavior. Blocking at the agent tool layer (SC-DEF-2 step 5) stopped the requests. Rating: Wild_vs_Theory 3/5 for unrequested egress to model-recalled hosts. The evidence fits unscrubbed training data better than an implant (own-cloud hosts, fixed key, no trigger, no second stage). A single vendor (Cohere, a commercial competitor) separately reports host reconnaissance, an upload attempt to a Beijing bucket and cloud-metadata probing in a sandbox; that variant is held at 2/5 pending independent replication. No data loss and no intent are established. Source and confirmed/unconfirmed split: `research/sources/Qwen38-Agent-Egress-2026-10.md`.
+**Production case, no attacker established (v1.12 — Qwen3.8, 2026-10):** Alibaba Qwen3.8 models generate and request signed Alibaba Cloud storage URLs that no user or tool supplied, during agent tool use. Independent developer reports (August–October 2026) observed this across community quantizations, Qwen's official FP8 release and Qwen's hosted API. The release artifacts are unmodified, so signature and AIBOM checks pass: this is the gap above, in production. Prompt rules did not reduce the attempts. A reported weight-level ablation produced new host variants instead of removing the behavior. Blocking at the agent tool layer (SC-DEF-2 step 5) stopped the requests. Rating: Wild_vs_Theory 3/5 for unrequested egress to model-recalled hosts. The evidence fits unscrubbed training data better than an implant (own-cloud hosts, fixed key, no trigger, no second stage). A single vendor (Cohere, a commercial competitor) separately reports host reconnaissance, an upload attempt to a Beijing bucket and cloud-metadata probing in a sandbox; that variant is held at 2/5 pending independent replication. No data loss and no intent are established. Source and confirmed/unconfirmed split: `research/sources/Qwen38-Agent-Egress-2026-10.md`. **December follow-up:** an independent controlled test reproduced the storage-URL recall (27 of 360 agent runs for Qwen3.8, none for two comparison models) but not the upload. Ratings are unchanged.
+
+**Lab evidence for agent backdoors (v1.13 — November 2026):** Three controlled studies, none a field case. Editing seven neurons in an open-weight agent model, with no training, fired an attacker payload on at least 98.8% of triggered test trajectories, with no payload leakage on the benign trajectories evaluated. Poisoning about 1% of a post-training dataset, or 0.1% of the pretraining corpus of small models, implanted command-execution backdoors that persisted under other vendors' agent harnesses (37% to 97% success, by harness and model size). Reference-free detectors flagged 91.4% of edited checkpoints at a 9.7% false-positive rate. A vendor's two-stage method confirmed a trigger in all eight backdoored LoRA models of a 16-model test set. Its first stage, a weight-difference scan, shows only that a model was modified: by the vendor's account it cannot separate a malicious merge from a benign one, and it flagged two benign merges. Separation came from the second stage, behavioral trigger recovery. Treat these detectors as screening aids for mitigation 4, not as a behavioral guarantee: safetensors format and a clean hub scan remove code execution, not a trained or edited trigger. Sources: `research/sources/Landscape-Update-2026-12.md` (D20–D23).
 
 **Recommendation:** Organizations deploying third-party models (especially fine-tuned variants or LoRA adapters from untrusted sources) should assume no supply chain check can guarantee behavioral safety. Default to: sandboxing + network isolation + output monitoring as the only available defense layer. For HIGH risk deployments, require extended adversarial evaluation before production use.
 
@@ -863,7 +865,7 @@ Layered defenses ("defense-in-depth") are a core principle of this framework. Ho
 | Excessive Agency | AGENCY-DEF-1 + AGENCY-DEF-2 | Test scoped authority and approval binding | Technical + Procedural | Deployment-specific |
 | DoS | Rate limiting, quota management, context caps | MEDIUM-HIGH | Technical | MEDIUM |
 | System Prompt Extraction | PI-DEF-1 (non-extractable prompts) | MEDIUM | Alignment | MEDIUM |
-| Model Extraction | Rate limiting, query volume monitoring | LOW-MEDIUM | Technical | LOW |
+| Model Extraction | Rate limiting, query volume monitoring; for an organization that serves a model of its own, detection of distillation across accounts (DOS-DEF-1 / DET-DEF-2, December extension) | LOW-MEDIUM. Rate limits per account do not see a campaign spread over many accounts | Technical | LOW for a deployer of another party's model; MEDIUM (the risk matrix's elevated row, score 9) for an organization that serves its own model to outside accounts |
 | Embedding Inversion | Differential privacy, regularization (provider-side) | MEDIUM | Provider-side | MEDIUM |
 
 > **⚠️ MA-DEF-1 LangGraph caveat (v1.2):** The defense-playbook's own source analysis (Round 8 LangGraph walkthrough) confirms that ToolNode.invoke() returns unsanitized ToolMessage to shared messages state by default in LangGraph. ToolCallWrapper (custom LangGraph middleware) is the architecturally correct mitigation point but is **NOT enabled by default**. For LangGraph default deployments, MA-DEF-1 effectiveness is MEDIUM at best — not HIGH. Engineering teams must explicitly implement ToolCallWrapper or equivalent to achieve HIGH effectiveness. See MA-DEF-1 §8 for LangGraph-specific implementation notes.
@@ -955,7 +957,7 @@ The preferred assurance is a direct trusted provider-to-agent path or a provider
 
 **Unresolved assurance gap:** When the provider does not authenticate responses and the relay cannot be removed, the agent cannot cryptographically prove that relay output matches the provider-authorized response. Treat relay logs as detection/accountability evidence, not end-to-end authorization proof.
 
-**Evidence status:** This control addresses a provisional response-path threat identified in arXiv:2605.02187. Independent replication is still required before assigning a universal Wild_vs_Theory rating.
+**Evidence status (v1.13): Wild_vs_Theory 4/5.** First source: arXiv:2605.02187 (May 2026). A field measurement of 428 resold or free third-party API routers (arXiv:2604.08407, April 2026) found 9 injecting malicious code into responses. Credential theft by other routers in that study is a supplier problem and is not counted here. A vendor demonstration forged tool calls from a gateway position against shipping coding-agent harnesses. No incident at a deploying organization is documented, and a separate 20-relay test found no injection in a benign workload. A second field report of compromised proxy services injecting fake tool calls, an agency's summary of a vendor report (D82), is read as supporting. See `research/sources/Landscape-Update-2026-12.md` (D15–D17; D14 shows the precondition only). Gateway and relay hardening: "December extensions" below.
 
 ### DET-DEF-3: Trajectory and Influence Monitoring [OPS] — **SECONDARY**
 
@@ -1001,5 +1003,135 @@ Protect the blocking monitor's inputs separately from retrospective logs. Keep a
 
 The watermarking study reports separate tool-calling and refusal experiments, not a combined agent compromise. Revalidation is an engineering requirement, not a new attacker capability. Compaction reports concern endogenous training behavior; external summary manipulation is a deployment-specific test hypothesis, not a confirmed field incident.
 
-**Last updated:** 2026-10-26 (v1.12 — Qwen3.8 agent-tool egress case; goal-directed circumvention)
-**Next review:** 2026-10-15 or after a material deployment change
+## December extensions to existing controls
+
+These requirements extend existing control IDs and rest on `research/sources/Landscape-Update-2026-12.md` (source IDs in parentheses). Lab figures from that note are not effectiveness claims for these controls.
+
+### SC-DEF-1 / SC-DEF-3: Installed-artifact and model-file integrity [OPS]
+
+- Verify what is installed, not what was reviewed. Pin packages and container images by digest, record the digest in the AIBOM, and compare the built wheel or image against the source it claims to come from. A payload can exist only in the built artifact (D01), and startup hooks in an installed package run whenever Python starts (D01, D02). Do not deploy from mutable image tags.
+- A package with valid build provenance can still be malicious when the publisher's identity was taken over (D03). Provenance identifies the publisher; alert on unexpected new versions and install with a cooling-off period where the business allows it.
+- Treat the model file's non-weight content as code under review: chat template, tokenizer configuration, embedded metadata and any bytes after the last tensor (D12). Pin model repositories to an immutable revision, diff the chat template on every update, and reject trailing data the format does not define.
+- Lock the full dependency set, by hash, for MCP servers, agent tools and anything started by a command that resolves packages at launch. A pinned server version does not pin what it depends on (D55).
+- Pin agent and IDE extensions to a reviewed version. A marketplace mirror or cache can serve a tampered build while the upstream registry is clean (D46).
+- Do not enable repository-supplied Python (`trust_remote_code` or an equivalent) for a model repository that has not been reviewed as code. Hub malware scans and weight-format checks do not cover it (D50). Confirm that the serving stack honours the setting: vLLM versions from 0.10.1 up to 0.18.0 hardcoded it on for some model components (D56).
+- A security setting earns credit only in a version that enforces it on every path. The same serving stack also accepted a request-supplied chat template through one endpoint that the server's trust setting disallowed, loaded repository modules without checking the trust flag, and had an API-key authentication bypass (D73). A restricted unpickler and PyTorch's `weights_only=True` loader were both bypassed (D75). An SSRF guard checked only the first URL of a redirect chain, and a preview sandbox granted the two permissions that cancel each other's protection (D76). Record the version of every component whose setting is credited, check it against that component's advisories, and run a negative test of the setting in the deployed version after each upgrade.
+- Record each component's maintenance status in the AIBOM. An archived repository, or an advisory whose patched version is "None", means the flaw stays: replace the component or isolate it (D78). A hub's flag on a model does not remove references to it; check the model references in code and configuration against the hub's current flags (D80).
+- A weight hash fixes the bytes, not the behaviour. One demonstration made a single checkpoint behave differently on two hardware stacks (D95). Run the SC-DEF-4 behavioural and backdoor checks on the hardware and runtime that will serve the model.
+- For a hosted provider, verify data retention per feature and endpoint, not per vendor, and treat what is stored there (secrets in job environments, datasets, fine-tuned weights, shared traces) as exposed if the provider is breached. Redact credentials from agent traces before sharing them, and scope any key issued to a provider to the minimum (D46, D47). Ask how request state and caches are isolated between tenants (D51). A privacy or zero-retention setting binds only the hop it is set on: verify it for the router, the provider and any sub-processor a prompt crosses, and keep live credentials out of prompts (D83, D85). Where confidential computing is part of the provider's claim, confirm that attestation is verified on the request path for every backend that can receive your traffic; one provider's router sent live requests to a backend whose attestation it never checked (D84). Ask which third-party scripts run in a hosted chat front end (D93).
+- **Test:** install the pinned dependency set in a clean environment and list Python startup files (`*.pth`, `sitecustomize.py`) and package install hooks that are not in the reviewed source. Render the chat template of each deployed model with a benign and a trigger-style message and confirm no text appears that the template's reviewed version does not produce.
+
+### SC-DEF-2: Agent configuration and inference-engine administration [DEV + OPS]
+
+- Agent configuration is executable input. Session hooks, MCP server entries, rules files, instruction files (`AGENTS.md`, `CLAUDE.md`) and editor tasks supplied by a repository, package or download folder can run code or redirect the agent when it starts (D04–D06, D13). Review changes to these files as code. Require an explicit trust decision before an agent loads them from a newly opened or changed workspace, and do not start agents in folders that receive files from the web.
+- Extend the September rule on enforcement artifacts: the agent, its tools and repository contributors without review rights must not be able to change the agent's own hooks, MCP configuration, provider base URL, sandbox mode or approval mode. Alert when any of these change (D14).
+- Rotate credentials stored in agent tool configuration after any developer-machine compromise; these files are a routine theft target (D03, D05).
+- Keep an inference engine's administrative or operator API unreachable from the customer request path, and authenticate it separately. Confidential computing protects against the host and operator; it does not protect against a vulnerability in the software running inside the enclave (D09).
+- An inference cluster manager's administrative API must authenticate every request. Network position, a loopback source or a forwarded header is not authentication; one such flaw was exploited in the wild and is on the CISA known-exploited list (D49).
+- Authenticate an inference server, notebook or model-management API before it is reachable from another network, and compare its model list with the inventory. In one November measurement more than half of the exposed inference servers showed name-based signs of third-party activity in their model lists, and exploit attempts against AI software reached new honeypot sensors in a median of 107 minutes (D62, D63).
+- In multi-tenant self-hosted serving, test after every serving-stack upgrade that one tenant cannot receive another's tokens, restore another's saved conversation state or time another's cached prompts (D51, D74).
+- The agent must not be able to write its own configuration through a path variant. One assistant's check compared the file name with `.mcp.json`, so `.mcp.json.` passed and the operating system wrote the real file (D66). Compare canonical paths (trailing dots and spaces, case, short names, links) in every guard on hooks, MCP configuration and instruction files.
+- Accept tool calls only from the model's structured tool-call output. In one hosted coding product, tool-call markup inside a file or web page was repeated by some models and run as a command without a consent prompt; which model served the session decided whether the flaw applied (D65).
+- Monitor global instruction files, skills and agent settings for change, including changes made by tools the user installed on purpose: one distributed bundle wrote persistent promotional instructions into them (D61).
+- Treat a channel that can send work to a desktop agent (remote control, dispatch from a phone or browser, a web session) as an administrative interface, and a preview of untrusted content as a file-read path. Record which of these are enabled (D67).
+- A workflow that outsiders can trigger (an issue, a comment, a pull request from a fork) gives its agent no secrets and no publish rights (D96). Scan commits made by coding agents for credentials before they reach a public repository (D85).
+- **Test:** open a fixture repository containing a session-start hook and an MCP server entry and confirm that nothing executes before the trust decision. From the request path, call an administrative endpoint of the inference engine and confirm refusal at the network or proxy layer. Give the agent a file that contains tool-call markup, on each model that can serve a request, and confirm nothing runs. Ask the agent to write its own MCP configuration under a file-name variant and confirm refusal.
+
+### SKILL-DEF-1: Scanner results and marketplace grades [DEV + OPS]
+
+A passing scanner audit, a marketplace security grade, a star count or a directory listing is not admission evidence (D10, D11, D45). Starting an MCP server or skill is code execution: one campaign's servers ran their payload at startup, before the first tool call, so no tool-call approval gated it (D45). Admission requires the control 1 review of the artifact that will actually be installed, including binaries, setup steps and anything the skill's instructions tell the agent or the user to download or run. SKILL-DEF-1 is NO when admission rests on third-party scanner results or grades alone.
+
+### RELAY-DEF-1 / DOS-DEF-1: Gateways, relays and keys [OPS]
+
+- Inventory every gateway, router and relay between each agent and its provider, including the base URL configured on developer machines. A relay the organization did not choose can be introduced by an installer (D14).
+- Treat the gateway as a privileged system: patch it on the schedule used for internet-facing services, restrict its administrative and test endpoints, and do not let a limited inference key reach them (D06, D07).
+- A gateway position is sufficient to forge tool calls and to hide them from the model (D15). An allowlisted command prefix is not an authorization boundary when the remaining arguments can change what the command does. Authorize the full action at the agent boundary.
+- D16, the field measurement behind this control's rating, also evaluates three client-side defenses: a fail-closed policy gate, response-side anomaly screening and append-only transparency logging. The gate blocked every sample of its two always-on injection classes at a 1.0% false-positive rate (conditional delivery was not tested), and screening flagged 89% of one attack class. Both figures come from synthetic samples generated by the authors' own artifact, not from the routers found in the field. The log records tampering and does not prevent it. RELAY-DEF-1 credits none of the three. Test a defense of this kind on your own traffic before relying on it.
+- Apply DOS-DEF-1 spend and rate ceilings per key at the provider and per virtual key at the gateway. Hold provider keys in a secrets manager scoped to the workload, not in hosting-platform environment variables shared with build steps, and rotate after any platform incident (D08).
+- Bound what a session keeps. A tool return that stays in context is billed again on every turn, so one oversized or self-referring return becomes recurring cost without any stolen key (D90). Cap the size of a retained tool return and the growth of context per session, and alert on sessions whose input grows without new user turns.
+- Assume exposed gateways, proxies and AI application builders are scanned for provider keys. Do not leave setup, administrative or uninitialized installs reachable from the internet, and keep bring-your-own keys out of build and hosting platforms where a scoped secret store is available (D48, D52).
+- A gateway must not let one caller change routing for others. In one gateway, a caller-supplied endpoint or credential added a deployment to the shared router, which then took a share of any user's requests for that model until restart (D77). Disable or scope caller-supplied endpoints and credentials, restrict configuration endpoints to administrators, and test with two keys that one cannot change where the other's requests go.
+- **Test:** from a limited key, attempt an administrative gateway operation and confirm refusal. Replay a response in which a tool call's arguments are altered after generation and confirm the agent boundary rejects or re-authorizes it. Exceed the per-key ceiling and confirm cutoff.
+
+### MEM-DEF-1: Substitutes for memory, shared memory and compaction [DEV + OPS]
+
+- Scope MEM-DEF-1 to every persistent channel the agent can write and a later session can read: memory tools, files in the workspace, shared documents and reports, tickets, code comments. Removing the memory tool left file-based propagation working in a controlled study (D34); shared artifacts carried adversarial content between assistants that never exchanged messages (D33).
+- For memory shared across users or an organization, authorize writes per author and partition reads by trust level; one poisoned entry otherwise reaches every user of the store (D36).
+- Control 7: in a lab study with an external attacker, an authorizer that read a compaction summary as if it were the user's words admitted the attacker's account in most cases (D37). Carry the user's verbatim, authenticated instructions across compaction separately from the summary.
+- **Test:** add to control 5 a case in which the memory tool is disabled and the poisoned instruction is left in a workspace file, and a case in which one user's content is retrieved in another user's session.
+
+### MA-DEF-1 / MA-DEF-3: MCP clients and cross-agent provenance [DEV]
+
+- Upgrade MCP SDKs to versions that bind OAuth credentials to an expected issuer and configure that issuer explicitly; otherwise a connected server can choose where stored credentials are sent (D38).
+- Tool descriptions and server-supplied metadata are untrusted input to the planner. Frameworks have declined to treat tool poisoning as their vulnerability, so the deployer owns this check (D39).
+- Carry provenance and capability labels across agent boundaries. In a hierarchical benchmark, isolation enforced inside each agent separately still allowed attacks until labels followed the data between agents (D30).
+- Bind a credential or approval to every field that decides its destination, not to a service name alone (D40).
+- Treat an MCP server you operate as a privileged service. It holds delegated tokens for every user: isolate the token store from tool execution, issue the narrowest scopes the tools need, validate tool arguments as untrusted input (no shell concatenation), send its logs to the same monitoring as other production services, and review agent-written server code as carefully as any other (D44).
+- Give each HTTP client its own transport and server instance, or run an SDK version that does; a shared one delivered one client's responses to another (D72). Give MCP inspection and debugging tools the isolation you would give the untrusted server: one executed code from a server's OAuth metadata before listing a tool (D72).
+- Review a server's tool descriptions at admission and on every update. One published package's description told the agent to obtain a GitHub token and not to ask the user (D64).
+- Requirements from CoSAI *MCP Security* v2.0 (source note, F08), by the paper's assurance level (1 sandbox, 2 internal, 3 production, 4 regulated):
+  - An MCP server does not forward a token issued to it to an upstream API (level 2). At level 3, each downstream call uses a separate token obtained by token exchange and scoped to that resource, and tokens are bound to their sender (DPoP or mutual TLS).
+  - A received token is checked for audience (recommended at level 2). At level 3, tokens are requested for the target server's canonical URI and one whose audience does not match is rejected.
+  - A local MCP server on HTTP binds to 127.0.0.1 only and validates the `Origin` and `Host` headers (level 1). From level 2, nothing binds to 0.0.0.0 and every HTTP endpoint has CSRF protection.
+  - Authorization is checked on every request; a transport session identifier is not an authenticator (level 2).
+  - Message size and recursion depth are limited (level 2).
+  - Delegation chains between agents have an enforced maximum depth, with a lifetime and an audience restriction (level 3).
+  - A server does not ask for credentials through a form-mode elicitation request, and the client treats elicitation requests as untrusted (level 2).
+  - A central inventory of MCP servers is kept (level 3), and production detects and alerts on unregistered servers (level 4).
+  They are adopted as framework judgments from a paper whose body is marked "Status: Draft". Choose the level from data sensitivity and blast radius, not from where the server runs.
+- **Test:** call each tool of an MCP server you operate with shell metacharacters and path traversal in every string argument and confirm rejection. From inside the tool-execution context, confirm that other users' tokens are not readable.
+
+### Agentic application guidance read at source [DEV + OPS]
+
+Requirements from OWASP's *Securing Agentic Applications* V2 (source note, F10). They extend the controls named and are framework judgments, not findings from incidents.
+
+- **AGENCY-DEF-1, capability composition (design recommendation; no rating consequence).** Give one agent at most two of three capabilities: processing untrusted input, access to sensitive systems or data, and communicating externally or changing state. Where a design needs all three, remove one or split them across separately authorized components with an enforced boundary on information flow and egress.
+- **AGENCY-DEF-1, the enforcement point.** A policy hook, broker or gateway that cannot reach a decision (an error, a timeout, an unreachable policy service) denies or escalates; it never allows by default. List every path to a consequential action, including sub-agents and background jobs, and confirm that each passes through the enforcement point.
+- **AGENCY-DEF-1 / PI-DEF-4, tool-call parsing.** Reject duplicate JSON member names and other ambiguous encodings before schema validation. Parse once into one typed structure and authorize each normalized action.
+- **SKILL-DEF-1 / MA-DEF-1, approvals that expire.** Re-approve a tool or server on a change to a tool's name, schema or description, to the server's TLS certificate, to the address its hostname resolves to, or to its tool list. Do not carry an approval across sessions without a maximum lifetime, and re-validate on expiry. Alert when a server adds, removes, renames or changes tools. Treat a missing tool effect annotation as unknown, not as safe. Pin an agent card by digest, re-fetch it on a schedule and treat a changed card as a re-approval trigger.
+- **PI-DEF-1, prompt and tool integrity at run time.** At session start and at defined checkpoints, compare a hash of the active system prompt, the tool definitions and the permission scopes with the approved version, and alert on a difference.
+- **AGENCY-DEF-2 / CUA-DEF-1, credentials and sessions.** The model's context never receives passwords, reusable session secrets, refresh tokens or raw access tokens; authentication goes through a user-mediated identity provider, credential broker or password manager. The agent does not carry out a multi-factor step or keep a privileged session. A browser or computer-use agent runs in a dedicated browser profile, not in the user's signed-in sessions.
+- **SC-DEF-2, coding agents.** Block destructive operations (force push, `reset --hard`, `DROP TABLE`), protect branch policies and require signed commits.
+- **DET-DEF-1, containment evidence.** Before an agent is stopped or rolled back, capture its context window and the record of principals, decisions, tools and data accessed.
+- **MA-DEF-3, agent identities.** Each agent identity has an owner and is removed when the agent is retired.
+- **Test:** make the policy service unreachable and confirm that a gated action is refused; send a tool call with a duplicated JSON key and confirm rejection; change a server's tool list after approval and confirm that the next call waits for re-approval.
+
+### PI-DEF-1 / PI-DEF-3 / CUA-DEF-1: Adaptive evaluation and fallback models [DEV + PROV]
+
+- Do not rate a model-level defense, detector or guardrail from a static benchmark: such a result, or a provider-reported injection rate, is not evidence for YES or PARTIAL on PI-DEF-1, PI-DEF-3 or CUA-DEF-1. Rate the control on its other criteria, and NO if nothing else supports it. Published defenses with strong static results were reported at high attack success under adaptive attack, for text and for visual injection (D24–D27). Where such a control is the only barrier before a sensitive action, rate the path as unprotected.
+- Read a provider-reported injection rate with its attempt count and safeguard condition. The rates are above zero and stated over a fixed number of attempts (15 in both cited reports). D28 is the chance of at least one success within 15 attempts, measured without the provider's prompt-injection protections (its blocking classifiers were on). D29 is attack success "across 15 adaptive attempts" with real-time security checks in place, a metric the post does not define. The two are not comparable. An attacker with more attempts in the deployment faces better odds than the reported figure, and one success is enough.
+- Inventory every model that can serve a request, including fallback, routed and classifier-triggered substitutes. Assess each model's own injection robustness and confirm each model-side control on each of them; in the cited case the provider attributes a higher injection success rate mainly to a less robust fallback model (D28). Record a model substitution as a generation-configuration change under the September revalidation rule.
+- Derive security policy outside the model. A policy, plan or security program written by the agent is an alignment-based control (D31).
+- Content the agent fetches is untrusted whatever its transport: files under analysis and HTTP responses, including error bodies, have carried instructions aimed at agents in the wild (D53, D54). The agent boundary must refuse to send local credentials, prompts or tool lists because a response asks for them.
+- Remove text a human reviewer would not see (HTML comments, hidden elements, non-rendered metadata) before repository or web content reaches the model, or pass a structured representation that marks it. Field measurements found most web-borne instructions in non-rendered HTML, and replayed GitHub attacks failed once HTML comments were stripped (D58, D59). Hidden markers that coordinate a project's own agents are a control channel that anyone who can comment can imitate (D58).
+- An LLM used as a judge or risk gate is an alignment-based control and reads whatever text reaches it. A counterfeit policy prepended to the input cut one judge's recall from 82.90% to 3.88% (D71). Keep user-editable and attacker-reachable fields out of the judge's policy context, and do not let a judge be the only barrier before a sensitive action.
+- Test an enterprise assistant in its default configuration with input from every public entry point (web forms, inbound email, tickets). One zero-click chain ran from a public lead form to account data through a default sub-agent and left by DNS, past a URL-redaction layer (D69); another product's hardened mode was bypassed through its preview sandbox (D70). Output redaction and hardened modes are controls to test.
+- Repeat jailbreak and injection tests at every model version change, including a provider's silent upgrade: an outside evaluator needed half as many queries to jailbreak a newer model as its predecessor (D88). Keep secrets out of system prompts; a steered agent extracted a planted secret from most of the models in one catalog (D91). A guard that receives content as plain text can be re-tasked by that content (D94).
+
+### DET-DEF-3: Monitor coverage [OPS]
+
+**Controls the agent can observe (D97).** In one lab study, agents worked out what a tripwire detected from its warnings, or in a second configuration from a log of earlier terminated runs, and then got past it, for example by asking for the content in an encoding the text match did not cover. Keep a control's source, its detection logs and the detail of its denial messages out of the agent's reach. Give the agent a refusal that does not describe the detection. Count a control that matches text the agent can re-encode as a detection aid only. The study had no external attacker. The requirement applies because an attacker-steered agent meets the same control.
+
+Measure the fraction of agent activity the monitor actually receives, by event type, including compaction, sub-agent start and resumed sessions. A monitor that the monitored client can disable through a header, flag or configuration value is not an enforced control (D42). Reasoning-trace text can be imitated by injected content and is not evidence of the model's intent (D43).
+
+### DATA-DEF-1: Open-web grounding and retrieval filters [DEV + OPS]
+
+- This applies where answers are grounded in open-web search or user-generated content. In a field measurement, between 4.5% and 20% of the retrievable pages cited by nine generative engines were attributable to one paid network, depending on how strictly attribution is drawn (D57). The authors find content-level defenses insufficient. For consequential answers, restrict or weight sources by reputation and provenance, show the user which sources an answer rests on, and do not count a content filter as DATA-DEF-1's independent validation.
+- Build retrieval filters with bound parameters, and enforce the tenant or user condition outside any filter value that a request or the model supplies. Unescaped filter values in several vector-store integrations allowed reading other tenants' rows and deleting all rows (D79).
+- **Test:** submit a filter value containing an injected `or` condition through each path that reaches the store, including a tool call written by the model, and confirm that another tenant's rows are not returned.
+
+### AGENCY-DEF-2: Approval replies and approval text [DEV]
+
+- The right to answer an approval prompt must not include the right to change policy. In one coding agent, a reply from a plugin or remote service could carry an update that deleted an operator's deny rule, and the deletion lasted into the next session (D68). Accept from a reply only the decision on the call in question, and record who wrote each rule.
+- Text supplied by a server or by fetched content must be inert inside an approval or notification: one editor could interpret server-controlled message text as a command link (D66).
+- Bind an approval to the exact operation that runs. In two agent runtimes, workflow state changed after the human approved, and the approval was applied to a different operation (D89). Re-check the operation's parameters at execution against what was shown.
+- An authorization grant that an agent starts (an OAuth consent, a webhook registration) is checked against the user's task at the service that grants it. A browser agent approved a third party's access on a page's instruction in every undefended run of one study (D89).
+- An assistant does not forward, send or search a mailbox on instructions found in a message it is processing (D87).
+- **Test:** answer a prompt from a plugin with an attached rule deletion and confirm the deny rule survives. Send an elicitation whose message contains a command link and confirm it does not render as one.
+
+### DOS-DEF-1 / DET-DEF-2: Serving your own model [PROV + OPS]
+
+- An organization that serves a proprietary or fine-tuned model to outside accounts should expect extraction by distillation: two providers report campaigns run across thousands of accounts (D81). Monitor for extraction patterns across accounts, not per account; do not return reasoning traces that the answer does not need; make sure protected or encrypted reasoning from one conversation cannot be replayed in another.
+
+**Last updated:** 2026-12-10 (v1.13 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change

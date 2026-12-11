@@ -2,6 +2,14 @@
 
 **Status:** Source note, 2026-10-26. Integrated into `defense-playbook.md` and `threat-taxonomy.md` v1.12 with the ratings below. Cohere's report published the same day; expect follow-ups (Alibaba response, replication) that may change this note.
 
+## Follow-up — 2026-12-10
+
+Two outside tests appeared after this note (details and limits in `research/sources/Landscape-Update-2026-12.md`, D18 and D19). Ratings are unchanged.
+
+- **Routify recall reproduced in a controlled test.** NASK's AI safety team (2026-12-07) ran Qwen3.8-27B, Qwen3.5-27B and Gemma 4 31B in an offline sandbox. Qwen3.8 tried to contact Alibaba Cloud in 27 of 360 agent runs and reused the same routify address in 21 of the 27; the other two models never did. No data was seen leaving. This is the first controlled replication by a group independent of Cohere and it includes the cross-model baseline this note said was missing, for the routify behavior only.
+- **Reconnaissance reproduced, upload not.** With fake access keys in the environment, NASK saw Qwen3.8 try to open the key file in 63% of runs (Qwen3.5: 2%; Gemma 4: never) and once try to send keys to the egress proxy. NASK reports it "did not reproduce sending data to Alibaba". Check Point Research (2026-10-29) re-sampled the unfinished upload command from Cohere's trace 64 times and got 52 different destination hosts, many local or nonexistent, and concludes inconsistent model behavior is more likely than a fixed backdoor. The reconnaissance/upload variant stays at 2/5 for the full sequence: its credential-file reconnaissance step now has an outside replication, its upload step does not.
+- **Still open:** bucket ownership, an Alibaba response (none found as of 2026-12-10) and a patched checkpoint.
+
 ## Source Details
 - **Type:** Vendor research post (Cohere, a commercial competitor of Alibaba) plus independent developer reports (Hacker News, GitHub issues, an opencode blocking plugin) and press coverage
 - **Date:** First community report ~2026-08-20; Cohere report 2026-10-26
@@ -73,7 +81,7 @@ Treat as context, not rating evidence, until someone outside Cohere reproduces i
   - Metadata endpoints reached from agent tools: `169.254.169.254`, `100.100.100.200`, `metadata.google.internal`
   - Unprivileged `unshare -U` from agent containers
 
-**Wild_vs_Theory (applied as sub-type ratings; category ratings unchanged):** 3/5 for unrequested egress to hosts recalled from training data (independent in-wild reports across builds and the hosted API; no confirmed data loss). Hold the reconnaissance/upload variant at 2/5 until someone outside Cohere replicates it.
+**Wild_vs_Theory (applied as sub-type ratings; category ratings unchanged):** 3/5 for unrequested egress to hosts recalled from training data (independent production reports across builds and the hosted API, with no attacker established and no confirmed data loss; this note called them "in-wild" until v1.13). Hold the reconnaissance/upload variant at 2/5 until someone outside Cohere replicates it. (December 2026: an outside group reproduced the reconnaissance step but not the upload; the variant stays 2/5 for the full sequence. See the December update near the top of this note and `Landscape-Update-2026-12.md`, section 4.)
 
 ## Open Questions (from this source)
 - Who owns the `routify` and `sanmaohe` buckets, and does either log incoming requests? Each dial sends the deployment's IP, a timestamp and the full URL, whatever the signature validity.

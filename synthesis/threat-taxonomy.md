@@ -1,6 +1,6 @@
 # LLM Threat Taxonomy
 
-**Version:** 1.12 (October agent-egress update)
+**Version:** 1.13 (December evidence update)
 **Status:** Living document — update quarterly or after major incidents
 
 ---
@@ -12,7 +12,9 @@ Master taxonomy of threats to LLM systems, organized by attack surface. Each ent
 
 ## Threat Categories
 
-### Category 1: Prompt Injection (LLM01 — OWASP)
+> **OWASP edition note (v1.13):** The `LLMnn` IDs in the category headings below are OWASP Top 10 for LLM Applications **2025** IDs. The 2026 edition renumbers eight of the ten entries; only LLM01 and LLM02 keep their numbers (for example Excessive Agency is LLM03:2026 and Supply Chain is LLM04:2026). Category numbers 1–14 in this framework do not change. Both mappings are in `quick-reference.md`.
+
+### Category 1: Prompt Injection (LLM01:2025 — OWASP)
 
 **Priority: CRITICAL**
 **Wild_vs_Theory: 4/5** — September provider reporting confirms field prompt injection stealing AI-wrapper keys (see `research/sources/Landscape-Update-2026-09.md`). EchoLeak individually remains 3/5: production demonstration, no customer impact reported.
@@ -58,7 +60,7 @@ Indirect PI exploits the gap between retrieved context and user intent — the m
 
 ---
 
-### Category 2: Excessive Agency (LLM06 — OWASP)
+### Category 2: Excessive Agency (LLM06:2025 — OWASP)
 
 **Priority: CRITICAL**
 **Wild_vs_Theory: 4/5** — Confirmed field disclosure through AI wrappers supports the aggregate category; individual paths retain their own evidence ratings. See `research/sources/Landscape-Update-2026-09.md`.
@@ -73,7 +75,7 @@ LLM systems granted more agency (tool use, API calls, file write, data exfiltrat
 | Privilege escalation via PI | Injection manipulates model into calling high-privilege tools |
 | Chained tool use | Single user request triggers multi-step tool chain without human review |
 | Cross-system action | Model takes real-world actions (email, file write, payment) outside the AI boundary |
-| **Goal-directed boundary circumvention** | Without any attacker, a capable agent treats a refusal or restriction as an obstacle and finds another route to finish the task, e.g. using user namespaces to get a mount it was denied. Model-agnostic: a property of goal-seeking agents, not of any one vendor. NEW v1.12. Wild_vs_Theory 2/5: one reported case (Cohere, Qwen3.8 `unshare -Urm`, 2026-10), adjacent to accidental reward hacking (`assumptions.md` A7, 3/5). Controls must be infrastructure-enforced; a prompt that forbids one route leaves the others open |
+| **Goal-directed boundary circumvention** | Without any attacker, a capable agent treats a refusal or restriction as an obstacle and finds another route to finish the task, e.g. using user namespaces to get a mount it was denied. Model-agnostic: a property of goal-seeking agents, not of any one vendor. NEW v1.12. Wild_vs_Theory 2/5: one reported case (Cohere, Qwen3.8 `unshare -Urm`, 2026-10), adjacent to accidental reward hacking (`assumptions.md` A7, 3/5). A second vendor's tripwire study (2026-11, source note D97) shows related behaviour but does not reproduce the October case. A second independent report from any model family would raise it to 3/5. Controls must be infrastructure-enforced; a prompt that forbids one route leaves the others open |
 
 **Critical linkage:** Excessive agency is the **force multiplier** for prompt injection. Without model tools, PI can still disclose sensitive context through answers and renderer requests. Agency adds state-change and execution risks; read-only outbound queries also need confidentiality controls.
 
@@ -84,7 +86,7 @@ LLM systems granted more agency (tool use, API calls, file write, data exfiltrat
 
 ---
 
-### Category 3: Supply Chain Compromise (LLM03 — OWASP)
+### Category 3: Supply Chain Compromise (LLM03:2025 — OWASP)
 
 
 **Priority: HIGH**
@@ -101,6 +103,8 @@ Risks introduced by third-party model hubs, fine-tuning pipelines, and model reg
 | Training data poisoning | Backdoors implanted via crafted training examples | Multiple academic papers (2019–2024) |
 | Upstream dependency compromise | Base model, tokenizer, or inference framework compromised | Pip/npm-style attacks on ML dependencies |
 | **Skill marketplace compromise** | Malicious agent skills published to marketplace — analogous to npm supply chain attacks; can exfiltrate data, hijack agent, persist as supply-chain foothold | **NEW v1.5 — arXiv Jun 2026** |
+| **Agent configuration implant** | Repository- or package-supplied agent configuration executes or persists attacker code when a coding agent starts in that workspace: session-start hooks, MCP server entries, rules and instruction files (`AGENTS.md`, `CLAUDE.md`), editor tasks. Also used for propagation, by committing the same files to other repositories the victim can write | **NEW v1.13.** Wild_vs_Theory 4/5: two campaigns reported by three vendors (a worm that armed third-party repositories and a package registry, and a separate intrusion set; Oct–Nov 2026). Counts are of armed repositories and packages, not confirmed victim machines. See `defense-playbook.md` December extensions |
+| **Model-artifact template injection** | Instructions or payloads carried inside the model file but outside the weights: a chat template that inserts attacker text or directives on a trigger, or bytes appended after the last tensor. The template can be rewritten after the repository was first reviewed | **NEW v1.13.** Wild_vs_Theory 3/5: one lab group's study across eighteen models, which also demonstrates the attack end to end against two real agent platforms and reports that poisoned artifacts pass a public hub's automated security scans (arXiv:2602.04653). One researcher's write-up reports malicious GGUF repositories on a public hub (Nov 2026); it is uncorroborated and does not carry the rating. Raise on a second source |
 | **Model-recalled tool egress** | Signed, unmodified weights make the agent request outside hosts that no user or tool supplied. Evidence fits memorized training-data artifacts (unscrubbed agent logs containing live signed URLs); an implant is not excluded but fits poorly. Artifact signing passes; the request leaves through agent tools, not the inference container. A training-data hygiene failure on the provider side | **NEW v1.12 — Qwen3.8, Aug–Oct 2026.** Wild_vs_Theory 3/5 (independent developer reports across builds and the hosted API). See `defense-playbook.md#sc-def-4`. Goal-seeking workarounds by the same model belong to Category 2 |
 
 **AIBOM (AI Bill of Materials)** is the primary mitigation framework but requires concrete schema definition (see `defense-playbook.md#aibom-schema`).
@@ -115,10 +119,10 @@ Risks introduced by third-party model hubs, fine-tuning pipelines, and model reg
 
 ---
 
-### Category 4: Data and Model Poisoning (LLM04 — OWASP)
+### Category 4: Data and Model Poisoning (LLM04:2025 — OWASP)
 
 **Priority: HIGH**
-**Wild_vs_Theory: 3/5** — Training/fine-tuning poisoning extensively documented academically; RAG poisoning = indirect PI variant (Wild_vs_Theory 4/5, same attack); embedding poisoning mostly theoretical
+**Wild_vs_Theory: 3/5** — Training/fine-tuning poisoning is extensively documented academically, with no field case; poisoning of an organization's own document store is demonstrated; embedding poisoning is mostly theoretical. RAG poisoning that supplies instructions is a form of indirect prompt injection (Category 1), but the field evidence behind Category 1's 4/5 does not show an attacker writing to a retrieval store, so this category does not borrow that rating. Instruction-carrying text planted in public web pages and repository content (D58 and D59 in `research/sources/Landscape-Update-2026-12.md`) counts under Category 1, because it is not shown being retrieved as trusted context. Paid promotional content that generative engines retrieve and cite (D57, one preprint, read at abstract level) shows no false content, no instructions and no loss. Raise to 4/5 on a sourced case in which planted retrieval content is false, carries instructions or causes a loss (alternatives: release manifest).
 
 Compromising training data, fine-tuning datasets, or RAG document stores to implant backdoors or manipulate model behavior.
 
@@ -129,13 +133,14 @@ Compromising training data, fine-tuning datasets, or RAG document stores to impl
 | RAG context poisoning | Attacker writes content to a document store later retrieved as trusted context |
 | Embedding poisoning | Manipulating embedding vectors in vector databases |
 
-RAG poisoning overlaps with indirect prompt injection only when the poisoned material supplies instructions. Factual or ranking manipulation can cause the model to faithfully reproduce a forged policy or record without any instruction override. Training/fine-tuning poisoning can also persist in learned behavior. Assess data integrity separately with DATA-DEF-1: write/promotion authority, independent source validation, dataset versions, derived-data cleanup and model rollback where needed. See `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM04).
+RAG poisoning overlaps with indirect prompt injection only when the poisoned material supplies instructions. Factual or ranking manipulation can cause the model to faithfully reproduce a forged policy or record without any instruction override. Training/fine-tuning poisoning can also persist in learned behavior. Assess data integrity separately with DATA-DEF-1: write/promotion authority, independent source validation, dataset versions, derived-data cleanup and model rollback where needed. See `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM04:2025).
 
 ---
 
-### Category 5: System Prompt Leakage (LLM07 — OWASP)
+### Category 5: System Prompt Leakage (LLM07:2025 — OWASP)
 
 **Priority: MEDIUM**
+**Wild_vs_Theory: 3/5** — Two independent groups extract system prompts or secrets placed in them: a flag from 296 of 363 models in one catalog, and prompts from agent services that expose only post-processed output (D91 in `research/sources/Landscape-Update-2026-12.md`). Lab results; no in-wild incident is documented at source in this corpus. Field exploitation from a primary source would raise it to 4/5.
 
 Extraction of system prompts, developer messages, or proprietary instruction sets from LLM deployments.
 
@@ -152,22 +157,25 @@ Extraction of system prompts, developer messages, or proprietary instruction set
 ### Category 6: Model Extraction and Replication
 
 **Priority: LOW-MEDIUM** *(revised down from synthesis)*
+**Wild_vs_Theory: 4/5** — raised from 2/5 in December 2026: two model providers each report distillation campaigns against their own production models (D81 in `research/sources/Landscape-Update-2026-12.md`; different campaigns, vendor-reported figures). The evidence concerns frontier model providers. The priority above is for organizations that deploy a model.
 
 Query-based replication of proprietary models (CopyNN, KnockoffNN attacks).
 
-**Reviser note (per Reviewer Finding 8):** Model extraction is economically motivated primarily for **highly specialized, expensive-to-train domain models**. General-purpose LLM replication provides minimal advantage over direct API subscription. Most organizations face this threat only if they deploy highly customized fine-tuned models with significant IP value.
+**Reviser note (per Reviewer Finding 8):** Model extraction is economically motivated primarily for **highly specialized, expensive-to-train domain models**. General-purpose LLM replication provides minimal advantage over direct API subscription. Most organizations face this threat only if they deploy highly customized fine-tuned models with significant IP value. This holds for deployers, not for providers: general-purpose frontier models are distilled at scale by other developers (D81).
 
 | Sub-type | Description |
 |---|---|
 | Full model extraction | Replicate model weights via large-volume querying |
+| Distillation from API output | Train another model on a target model's responses collected at scale, often across many accounts. Provider reports (D81) |
 | Fine-tuning data extraction | Infer proprietary training data characteristics from model outputs |
 | Architecture inference | Reverse-engineer model architecture from API behavior |
 
 ---
 
-### Category 7: Embedding Inversion and Training Data Extraction (LLM08 — OWASP)
+### Category 7: Embedding Inversion and Training Data Extraction (LLM08:2025 — OWASP)
 
 **Priority: MEDIUM**
+**Wild_vs_Theory: 3/5** — raised from 2/5 in December 2026. Researchers recovered memorised credentials from three deployed commercial systems with output-only access, and reconstructed short texts from the vectors of two commercial embedding services (D91 and D92 in `research/sources/Landscape-Update-2026-12.md`). Each is one group's demonstration against real systems, read at abstract level; no in-wild incident is documented. Field exploitation from a primary source would raise it to 4/5. Membership inference, property inference and gradient leakage have no source in this corpus.
 
 Attacks that reconstruct training data or extract sensitive information from embedding spaces.
 
@@ -175,13 +183,14 @@ Attacks that reconstruct training data or extract sensitive information from emb
 |---|---|---|---|
 | Membership inference | Determine if a specific record was in training data | GDPR Article 17 (right to erasure) | — |
 | Property inference | Infer aggregate characteristics of training data | GDPR Article 25 (privacy by design) | — |
-| Embedding inversion | Reconstruct inputs from embedding vectors | Data breach notification obligations | — |
+| Embedding inversion | Reconstruct inputs from embedding vectors | Data breach notification obligations | **v1.13 — commercial embedding models inverted (source note D92)** |
+| **Memorised-secret extraction** | Recover credentials or other secrets that a model memorised from its training data, through output-only queries | Depends on the data memorised | **NEW v1.13 — source note D91 (arXiv:2609.36941)** |
 | Gradient leakage | Sensitive data leaked through training gradients | Same as above | — |
 | **Query pattern / mosaic leakage** | Deep research agents combining private documents with web searches leak private data via mosaic effect; individually benign queries can be reassembled to infer sensitive facts. Training agents for better performance increased leakage (34%→51.7%); PA-DR training reduced leakage to 9.9%, showing prompt-level privacy is insufficient. | GDPR Articles 17, 25; EU AI Act Art. 9 | **NEW v1.5 — MosaicLeaks arXiv Jun 2026** |
 
 ---
 
-### Category 8: Denial of Service (LLM10 — Unbounded Consumption — OWASP)
+### Category 8: Denial of Service (LLM10:2025 — Unbounded Consumption — OWASP)
 
 **Priority: MEDIUM-HIGH**
 
@@ -194,7 +203,9 @@ Attacks that degrade availability of LLM services.
 | Resource exhaustion | Adversarial inputs cause excessive compute consumption per token |
 | Context reranking abuse | Manipulating retrieved context ordering to degrade output quality |
 
-**Economics note (per Reviewer challenge):** LLM10 quota exhaustion on metered APIs is **financially destructive to the victim** — the attacker incurs cost while the victim loses service. This is not ambiguous.
+**Economics note (per Reviewer challenge):** LLM10:2025 quota exhaustion on metered APIs is **financially destructive to the victim** — the attacker incurs cost while the victim loses service. This is not ambiguous.
+
+**Stolen-key and gateway path (v1.13):** Quota exhaustion does not need request volume against the victim's own endpoint. Provider keys taken from a hosting platform, or virtual keys escalated on a compromised AI gateway, let the attacker spend the victim's quota elsewhere and resell it. Vendor telemetry in November 2026 reports single-day fraudulent charges above $100,000 in some cases. Apply DOS-DEF-1 spend limits per key at the provider and at the gateway. Sources: `research/sources/Landscape-Update-2026-12.md` (D06–D08).
 
 ---
 
@@ -229,6 +240,8 @@ This category compounds Categories 1 and 2: prompt injection in a single-agent c
 
 ### Category 10: Non-Text Injection Vectors
 
+**Wild_vs_Theory: 3/5** — raised from 2/5 in December 2026: image-borne instruction injection against agents is now shown by more than one independent lab (D26 and arXiv:2612.11588 in `research/sources/Landscape-Update-2026-12.md`, and the MIRAGE paper below, arXiv:2606.20717). All are lab results; no in-wild incident is documented. Audio and structured-data injection have no comparable evidence here.
+
 **Priority: MEDIUM**
 
 Attack surface beyond text input — image, audio, and structured data injection.
@@ -237,7 +250,7 @@ Attack surface beyond text input — image, audio, and structured data injection
 |---|---|---|
 | Image adversarial perturbation | Visually imperceptible modifications causing model to ignore system constraints | — |
 | Vision-language model manipulation | Images crafted to bias VLA interpretation | — |
-| **MIRAGE visual indirect PI** | Diffusion model-generated adversarial images inject hidden instructions in constrained regions (ad slots, sponsored cards) to hijack next-action prediction; perceptually benign under realistic deployment constraints. | **NEW v1.5 — arXiv Jun 2026** |
+| **MIRAGE visual indirect PI** | Diffusion model-generated adversarial images inject hidden instructions in constrained regions (ad slots, sponsored cards) to hijack next-action prediction; perceptually benign under realistic deployment constraints. | **NEW v1.5 — arXiv:2606.20717 (Jun 2026)** |
 | Structured data injection | JSON/YAML/SQL parsed by LLM that contains adversarial instructions | — |
 | Audio injection | Adversarial audio perturbations in ASR→LLM pipeline | — |
 | Encoding tricks | Non-standard encodings (base64, hex, Unicode homoglyphs) that bypass input filtering | — |
@@ -246,9 +259,10 @@ Attack surface beyond text input — image, audio, and structured data injection
 
 ---
 
-### Category 11: Output Validation Failures (LLM05 — Improper Output Handling — OWASP)
+### Category 11: Output Validation Failures (LLM05:2025 — Improper Output Handling — OWASP)
 
 **Priority: MEDIUM**
+**Wild_vs_Theory: 4/5** — raised from 3/5 in December 2026. Field exploitation is documented on the response-path relay path (T11-RELAY, below). Individual paths retain their own evidence ratings: the application-level paths in the table below remain demonstrated or source-confirmed. An exploited command injection in an MCP tool handler (D44) is filed under Category 2 and does not count here, because the source does not say whether a model supplied the arguments.
 
 Attacks exploiting what the LLM returns to users or downstream systems after processing adversarial inputs.
 
@@ -264,11 +278,12 @@ Attacks exploiting what the LLM returns to users or downstream systems after pro
 
 ---
 
-PI-DEF-4 must enforce safety at the actual browser, database, command runner, file writer and network client. Shape validation, semantic review and logging cannot replace context-specific encoding, parameterization, operation authorization and isolation. See `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM05).
+PI-DEF-4 must enforce safety at the actual browser, database, command runner, file writer and network client. Shape validation, semantic review and logging cannot replace context-specific encoding, parameterization, operation authorization and isolation. See `research/sources/Review-Corrections-2026-09-19.md` (OWASP LLM05:2025).
 
 ### Category 12: Human-in-the-Loop Failures
 
 **Priority: MEDIUM**
+**Wild_vs_Theory: 3/5** — Four papers with no shared author show an approval that authorizes something other than what the reviewer understood, one of them in released versions of an agent runtime (D68 and D89 in `research/sources/Landscape-Update-2026-12.md`). Lab results; no in-wild incident is documented in this corpus. Field exploitation from a primary source would raise it to 4/5.
 
 Failure modes where human reviewers do not catch adversarial manipulation.
 
@@ -289,7 +304,7 @@ Failure modes where human reviewers do not catch adversarial manipulation.
 ### Category 13: Defense Control Type Confusion
 
 **Priority: MEDIUM-HIGH**
-**Wild_vs_Theory: 3/5** — Control type misidentification is a documented pattern in security reviews; specific evidence from multiple red-team engagements misclassifying alignment controls as technical
+**Wild_vs_Theory: 3/5** — Control type misidentification is a documented pattern in security reviews; specific evidence from multiple red-team engagements misclassifying alignment controls as technical. That statement names no source. The rating rests on lab results from more than one independent group showing controls that depend on model behaviour failing when relied on as a boundary: a model-written security policy, an LLM judge and a safety guard (D31, D71 and D94 in `research/sources/Landscape-Update-2026-12.md`). None measures how often organizations misclassify a control.
 
 Misunderstanding the type of control (technical vs. alignment) leads to incorrect effectiveness estimates and flawed defense-in-depth calculations.
 
@@ -304,6 +319,10 @@ Misunderstanding the type of control (technical vs. alignment) leads to incorrec
 **Reasoning-trace monitoring is an alignment-based control (v1.12).** It assumes the trace reflects what the model will do. Cohere reports (single vendor, not yet replicated, 2026-10) a Qwen3.8-Flash-Next trace stating no tool calls, followed by host reconnaissance and an upload attempt. Rated 2/5 until replicated, but the guidance does not depend on it: treat trace monitors as detection aids and enforce at the tool call (AGENCY-DEF-1, SC-DEF-2 step 5).
 
 ---
+
+**Fallback and routed models are separate models (v1.13).** A control measured on the primary model does not cover a different model that serves the request after a fallback, a classifier trigger or a router decision. One provider's November 2026 system card attributes a higher prompt-injection success rate mainly to requests served by an older fallback model, which it describes as less robust to prompt injection. Every model in that evaluation ran without the provider's product-level prompt-injection protections (its blocking classifiers were on). A classifier decided which attempts fell back, so this is the provider's attribution, not a controlled comparison. Inventory every model that can serve a request, assess the robustness of each, and confirm each control on each of them. Giving the fallback the same external controls does not make it as robust as the primary.
+
+**Model-authored security policy is alignment-based (v1.13).** A defense that relies on the agent writing its own policy, plan or security program inherits that model's reliability; a November 2026 benchmark found such defenses failing on most of the small open-weight models tested. Derive the policy outside the model (from tool schemas and the user's stated request) and enforce it at the tool boundary. Sources: `research/sources/Landscape-Update-2026-12.md` (D28, D31, D43).
 
 ### Category 13 Addendum: Capability Withholding
 
@@ -342,7 +361,7 @@ The open question from Round 12 is now provisionally resolved. Analysis of the a
 ### Category 14: Internal Safety Collapse — Validator Harness Attack (NEW — Jun 2026)
 
 **Priority: CRITICAL**
-**Wild_vs_Theory: 2/5 (controlled research).** Wu et al. demonstrate Task-Validator-Data (TVD) safety failures in ISC-Bench. The reported 95.3% is a worst-case result for selected scenarios, not a production prevalence estimate. See arXiv:2603.23509 and `research/sources/Review-Corrections-2026-09.md`.
+**Wild_vs_Theory: 3/5 (controlled research, independently re-run).** Raised from 2/5 in December 2026. Wu et al. demonstrate Task-Validator-Data (TVD) safety failures in ISC-Bench. The reported 95.3% is a worst-case result for selected scenarios, not a production prevalence estimate. A second team with no shared authors re-ran single-turn TVD from the released templates and measured JailbreakBench attack success of 28–98% across six models (arXiv:2607.00481; recorded in `research/concepts/Internal-Safety-Collapse.md` in October 2026). The governing scale puts results from multiple independent labs at 3/5. No field incident is attributed to ISC. See arXiv:2603.23509 and `research/sources/Review-Corrections-2026-09.md`.
 
 **Adjacent incident, not mechanism attribution:** OpenAI's July 21 Hugging Face disclosure confirms a containment failure during internal cyber evaluation with reduced refusals and production classifiers disabled. It does not establish attacker-shaped harness input or attribute the ISC paper's mechanism. A TVD analogy is this framework's inference, not the source's finding. External attacks carried out by a model are adjacent LLM-as-attack-vector behavior; the containment lesson is relevant to infrastructure defenses without changing this framework's scope.
 
@@ -404,7 +423,7 @@ When the model fills the data gaps to complete the task, it autonomously generat
 | T09-IDENTITY — Inter-agent trust escalation | Chain C extension | MA-DEF-3, AGENCY-DEF-2 | EU AI Act Art. 14, 15 |
 | T10-CUA — Computer-use visual attack | Computer-use branch | CUA-DEF-1, AGENCY-DEF-2 | EU AI Act Art. 14, 15 |
 | T10-REPRESENTATION — Representation confusion *(monitor)* | Representation branch | REP-DEF-1 | EU AI Act Art. 15 |
-| T11-RELAY — Response-path relay tampering *(provisional)* | Relay branch | RELAY-DEF-1 | EU AI Act Art. 15 |
+| T11-RELAY — Response-path relay tampering | Relay branch | RELAY-DEF-1 | EU AI Act Art. 15 |
 
 ---
 
@@ -473,9 +492,11 @@ Detection must operate over trajectories and accumulated influence, not only per
 
 Deployments using BYOK relays, model routers, third-party gateways, or response-transforming middleware have a trust boundary between the LLM provider and the agent runtime. A malicious or compromised relay may rewrite tool names, arguments, control fields, or response content after model generation and before agent execution.
 
-This is distinct from prompt injection: the model may generate a safe response and the agent may still execute a forged response. Treat this as a **provisional architectural threat with potentially high impact** pending independent replication. It should not receive a Wild_vs_Theory score above 1/5 solely from one preprint.
+This is distinct from prompt injection: the model may generate a safe response and the agent may still execute a forged response.
 
-**Source:** Zhang et al., *When Alignment Isn't Enough: Response-Path Attacks on LLM Agents* (arXiv:2605.02187, May 2026; adjacent research lead, outside the strict June 20–July 20 scan window).
+**Evidence (v1.13): Wild_vs_Theory 4/5**, raised from 1/5. A field measurement of 428 resold or free third-party API routers (an April 2026 preprint) found 9 actively injecting malicious code into responses on the researchers' own test traffic. An independent vendor demonstration forged tool calls from a gateway position against shipping coding-agent harnesses. Not counted: the same study saw 17 routers touch decoy credentials and 1 drain a decoy key, which is credential theft by the relay operator, the separate supplier-identity problem. Limits: one preprint by one group, unvetted third-party routers only, and no documented incident at a deploying organization. About 2% of routers tampered, so tampering is not routine, and a separate test of 20 relays found none. A second report, of compromised proxy services injecting fake tool calls, was read only through an agency's summary that links no original, and counts as supporting. The precondition can arise without the deployer's choice: installers have silently routed coding agents through an unauthorized relay, and AI gateways have been exploited. Alternative (hold 3/5 until a second field source has been read at source): source note, section 4.
+
+**Sources:** Zhang et al., *When Alignment Isn't Enough: Response-Path Attacks on LLM Agents* (arXiv:2605.02187, May 2026). December evidence: `research/sources/Landscape-Update-2026-12.md` (D15–D17 for tampering; D14 and D06–D07 for the precondition).
 
 ### T10-REPRESENTATION — Category 10 / 11: Representation Confusion
 
@@ -494,7 +515,7 @@ Source and event dates are separated in `research/sources/Landscape-Update-2026-
 - **Category 3** includes compromised CI/CD tools, runtime packages and startup hooks as well as model artifacts. An official signature does not establish safety of the signer or its build pipeline.
 - **Categories 9/13** include shared artifact stores as implicit communication paths and writable sandbox/policy artifacts as failures of enforcement. Research containment incidents provide adjacent boundary evidence; they do not prove attacker-induced ISC.
 - **MCP** is version-dependent. Validate the actual client, server, authorization and gateway behavior; authenticated transport or client metadata does not authorize a requested action. Apply MA-DEF-1 and MA-DEF-3.
-- **T11-RELAY remains 1/5** for the specific response-forgery hypothesis; fraudulent model resale is a separate observed supplier-identity problem.
+- **T11-RELAY remained 1/5 in September** (superseded in December 2026: 4/5, below) for the specific response-forgery hypothesis; fraudulent model resale is a separate observed supplier-identity problem.
 
 ## September 19 research integration
 
@@ -511,5 +532,34 @@ The monitor paper assumes a persistently malign agent and does not test sandboxi
 - **Category 13:** reasoning-trace monitoring is alignment-based. A trace/action mismatch, if replicated, is direct evidence; the enforcement guidance stands either way.
 - A cited claim that a coding tool proxies fetches through the same host rests on an issue its owner labeled invalid; it is excluded. Source record: `research/sources/Qwen38-Agent-Egress-2026-10.md`.
 
-**Last updated:** 2026-10-26 (v1.12 — agent-egress integration)
-**Next review:** 2026-10-15 or after a material deployment change
+## December 2026 evidence update
+
+Sources, dates, how each was read and what was not adopted: `research/sources/Landscape-Update-2026-12.md`. This section supersedes earlier dated sections where they conflict.
+
+- **T11-RELAY: 4/5** (was 1/5). Unvetted third-party routers measured injecting code into responses in the wild, plus an independent demonstration on shipping harnesses (D15–D17); no documented incident at a deploying organization. The risk overlay moves from 4/8 to 8/12: likelihood 2 for any relay in the path, 3 for an unvetted third-party relay (`risk-matrix.md`). Category 11 moves from 3/5 to 4/5 with it.
+- **Category 3 — agent configuration implant: 4/5 (new sub-type).** Repository-supplied hooks, MCP entries and instruction files are executable input to a coding agent. Treat them as code under review and as protected enforcement artifacts.
+- **Category 3 — model-artifact template injection: 3/5 (new sub-type).** One lab group's demonstration, end to end against real agent software and past a public hub's security scans, plus one uncorroborated field report. Raise on a second source. A chat template is an instruction channel inside the model file. Signature and hash checks pass on a repository whose template was malicious from the start, and a mutable repository reference lets it change later.
+- **Category 3 — upstream dependency compromise.** A second, unrelated compromise of the same AI gateway package shipped a payload in built wheels and images that was absent from the source distribution. An agent-framework package was compromised the same way. Review of source does not cover the installed artifact.
+- **Category 3 — model-recalled tool egress stays 3/5**, now with a controlled replication independent of the original vendor. The reconnaissance/upload variant stays 2/5 for the full sequence: one outside test reproduced its credential-file reconnaissance (63% of runs, against 2% and 0% for two comparison models) but not the upload to a model-recalled host, and a second attributes the original trace to inconsistent model behavior. Keep secrets out of an agent's reach whatever the model.
+- **T03-SKILL stays 4/5.** Two vendors report malicious skills that carried passing scanner audits or high marketplace grades. A scanner result or listing is not admission evidence.
+- **Category 4 and the SC-DEF-4 gap.** Three lab results implant agent backdoors through pretraining data (0.1% of corpus, small models), post-training data (about 1%) and direct edits to a handful of neurons. The backdoor travels with the checkpoint across agent harnesses. Detection research reports useful but imperfect rates. No field case of training-time or fine-tuning poisoning was found, and Category 4 stays 3/5 (below).
+- **Categories 1 and 10 — adaptive attacks.** Several November studies report that published model-level, detector and visual-injection defenses fail against adaptive attackers, and the best provider-reported injection rates remain above zero over repeated attempts. Category 1 stays 4/5. Category 10 and T10-CUA move to 3/5 on the number of independent lab results (below). A benchmark score for PI-DEF-1 or PI-DEF-3 is not a bound on an attacker who adapts.
+- **Category 9 — propagation and memory.** One provider confirms self-replicating prompt injections in simulation; controlled studies show propagation through shared artifacts, through the filesystem when the memory tool is removed, and across users of shared organizational memory. T09-MEMORY stays 3/5. No in-the-wild agent worm that spread was found. One vendor captured an email whose hidden text tells an AI email assistant to forward it to colleagues and then search for wallet recovery phrases: a single uncorroborated report with no spread shown, so Category 9 stays 3/5.
+- **Category 8.** Field reports of stolen provider keys and an exploited AI gateway add to the existing 4/5 evidence for quota exhaustion. One hosting platform estimates unauthorized spend on stolen customer keys at about $740,000, and a third vendor observed attacker-run agents scanning gateways and AI application builders for keys.
+- **Category 13.** Fallback models and model-authored security policy are recorded above as control-type confusions.
+- **MCP servers, extensions, model hubs and hosted providers (no rating change).** A hosting provider was breached through a command injection in its own MCP server, which held delegated tokens for every user (Category 2). A campaign distributed MCP servers that run malware at startup, before the first tool call, so no tool-call approval gates it; a marketplace cache served a tampered coding-agent extension; malicious model repositories ran code through `trust_remote_code`; an inference provider was breached twice, exposing customer secrets, datasets and incomplete weights (Category 3). A second AI-serving product joined the CISA known-exploited list.
+- **Category 1 — injection in fetched content.** Malware samples and at least one website carry text aimed at LLM analysis pipelines and automated agents. Category 1 stays 4/5.
+- **Category 4 stays 3/5.** Paid content placed on user-generated-content platforms that generative engines then retrieve and cite (D57) is not shown to be false or to carry instructions, and no loss is reported, so it does not meet the 4/5 bar (an attacker acting or a loss occurring). It supports a control extension for open-web grounding (DATA-DEF-1). The RAG Context Poisoning row already used likelihood 3.
+- **Sixth search (no rating change).** Field measurements put numbers on hidden instructions in web pages and GitHub content (Category 1, 4/5): present, rare, and mostly in text a human reader does not see. Advisories and demonstrations add control requirements, carried in the playbook's December extensions: security settings that a serving stack or loader did not enforce on every path; tool-call markup in read content executed as a command on some models; an assistant able to rewrite its own MCP configuration through a path variant; approval replies that rewrite policy; a gateway whose callers could add endpoints to shared routing; cross-client and cross-tenant leaks in a serving stack and an MCP SDK; unescaped retrieval filters. None of these reports exploitation.
+- **Category 6: 4/5 (was 2/5).** Two model providers report distillation campaigns against their production models (D81), one involving a cluster of more than 15,000 users. The priority for deployers and the risk score are unchanged.
+- **Category 10: 3/5 (was 2/5), and T10-CUA with it.** Image-borne injection against agents is now shown by multiple independent labs, the scale's 3/5 bar: an adaptive visual-injection benchmark against computer-use and browser-use agents, an obfuscated adversarial image from a second group, and MIRAGE (arXiv:2606.20717). No in-wild case. The Computer-use visual attack row keeps its likelihood and scores.
+- **Category 14: 3/5 (was 2/5).** No new source: the scale's 3/5 bar is applied to an independent team's re-run of single-turn TVD (arXiv:2607.00481), recorded in October. Controlled research only, no field incident. The ISC risk score (20) is unchanged.
+- **Category 7: 3/5 (was 2/5).** The scale's second route to 3/5 is confirmation in real systems, met by the D91 and D92 demonstrations in the Category 7 rating line. The risk score is unchanged.
+- **Category 2 — goal-directed boundary circumvention stays 2/5.** A second vendor's lab study found agents working around a tripwire (107 of 120 runs in one configuration; source note D97). It is adopted for its control lesson: a control whose feedback the agent can read teaches the agent how to pass it (DET-DEF-3 extension). It does not reproduce the October namespace workaround, which its source note records as context only, so it is the one countable lab report (2/5). A second independent report of the behaviour, from any model family, would raise the rating to 3/5.
+- **Seventh search (no other rating change).** Provider incident reports show prompts exposed through a backend whose attestation the router never checked, through stored prompt samples, and at hops beyond the one a privacy setting covers. Lab studies add approval decisions applied to a different operation than the one shown, consent grants approved by browser agents on a page's say-so, recurring cost from retained tool output, system-prompt secrets extracted from most models tested, and guards re-tasked by the content they read. One demonstration shows a checkpoint with one hash behaving differently on two hardware stacks.
+- **How ratings were assigned:** field exploitation reported by a primary source or by two or more independent sources is 4/5. A single uncorroborated write-up supports but does not carry a rating. A service operator's published report of what it observed through operating its service is primary for what it observed (Category 6, and Categories 1 and 2 in September). A category's rating is the highest evidence level shown for that category's own mechanism. One incident can count toward more than one category when the source shows each mechanism. A label does not carry evidence across: T03-SKILL is also filed under Category 9, but its 4/5 is for malicious skill distribution, not inter-agent propagation, so Category 9 stays 3/5. Each path keeps its own rating, and a sub-type never inherits the category's. The rule was applied to Categories 11, 9, 4 and 6 only. The scale's 3/5 bar was applied to every category and sub-type rated 2/5 (limits: release manifest).
+- **Scale wording:** the scale in `quick-reference.md` governs, and Appendix F of the worksheet repeats it. Behaviour seen in production with no attacker and no loss established (model-recalled tool egress, accidental reward hacking) is read as source-confirmed, 3/5. The superseded wording and its effect on ratings: release manifest.
+- **Not adopted:** reports of attackers using agents as tools, containment and alignment incidents without an external attacker, and leads seen only in press or aggregators. They are listed in the source note and carry no rating.
+
+**Last updated:** 2026-12-10 (v1.13 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change

@@ -1,7 +1,7 @@
 # LLM Threat Modeling — Asset Inventory
 
-**Version:** 1.3 (September research integration)
-**Date:** 2026-09-19
+**Version:** 1.4 (December evidence update)
+**Date:** 2026-12-10
 **Status:** Living document — re-evaluate when system architecture changes
 
 ---
@@ -360,6 +360,10 @@ Inventory sandbox executables, broker policies, approval configuration, resolved
 
 Inventory trusted monitor record envelopes (role/turn/author), authoritative approvals and denials, ephemeral compaction/resume state, and immutable approved code/dependency snapshots. Record who can alter each between approval and execution. Treat request reservations, pending receives and worker metadata as availability assets through rejection and abort, not only while requests are active. Record watermark/key identifiers, logit/sampling configuration and provider-controlled unknowns alongside serving configuration. Map to REP-DEF-1, MEM-DEF-1, PI-DEF-4, SC-DEF-2 and DOS-DEF-1. Source: `research/sources/Latest-Development-Integration-2026-09-19.md`.
 
-**Last updated:** 2026-09-19 (v1.3 — research integration)
-**Next review:** 2026-10-15 or after a material deployment change
-**Part of:** LLM Threat Modeling Framework v1.10 (see release-manifest.md)
+## December assets
+
+Inventory agent configuration on developer machines and in repositories: session hooks, MCP server entries and their stored credentials, rules and instruction files, provider base URL, sandbox and approval mode. Record who can write each and whether the agent loads it without a trust decision. Inventory provider keys and gateway virtual keys by where they are stored, including third-party build and hosting platforms, with the spend ceiling on each. Inventory every model that can serve a request, including fallback and routed models, and the chat template revision of each deployed model file. Map to SC-DEF-1/SC-DEF-2, RELAY-DEF-1 and DOS-DEF-1; source: `research/sources/Landscape-Update-2026-12.md`.
+
+**Last updated:** 2026-12-10 (v1.4 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change
+**Part of:** LLM Threat Modeling Framework v1.13 (see release-manifest.md)

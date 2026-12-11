@@ -1,12 +1,12 @@
 # LLM Risk Matrix
 
-**Version:** 1.12 (September research integration)
-**Date:** 2026-09-19
+**Version:** 1.13 (December evidence update)
+**Date:** 2026-12-10
 **Status:** Living document — re-evaluate quarterly
 
 ## v1.2 Notes
 
-This version threads Category 14 (Internal Safety Collapse / Validator Harness Attack) into the operational risk tiers, fixes risk-tier contradictions, and aligns DoS terminology with OWASP 2025 LLM10 (Unbounded Consumption).
+This version threads Category 14 (Internal Safety Collapse / Validator Harness Attack) into the operational risk tiers, fixes risk-tier contradictions, and aligns DoS terminology with OWASP 2025 LLM10:2025 (Unbounded Consumption).
 
 **Round 16 refinements retained:**
 - DoS impact rating split: standard API (Impact 3, score 12) vs. metered enterprise API (Impact 4, score 16). Aligned with defense-playbook.md characterization of quota exhaustion as "financially destructive to the victim."
@@ -125,6 +125,8 @@ Risk = Likelihood × Impact. This matrix rates each threat category on both axes
 
 The article labels in risk rows are potential mappings, not unconditional obligations or automatic evidence of compliance.
 
+**Dates to record (as of 2026-12-10):** Regulation (EU) 2026/1744 (the "AI Omnibus", in force 27 July 2026) set the application of high-risk obligations at 2 December 2027 for Annex III use cases and 2 August 2028 for Annex I regulated products. GPAI obligations have applied since 2 August 2025, and the AI Office has held enforcement powers over GPAI models since 2 August 2026. The Commission's page also states that the Act "became applicable on 2 August 2026, with some exceptions" (the high-risk dates above are among the exceptions) and that its transparency rules "will come into effect in August 2026"; for a deployment that interacts with people or generates content, have the legal owner confirm the transparency date and scope against the regulation text, which this corpus has not read. The Omnibus also added a ninth prohibited practice (AI systems that generate non-consensual sexually explicit or intimate content, or child sexual abuse material), which the Commission states applies from 2 December 2026; a deployment that generates images or video should check it with the legal owner. The first harmonised standard cited in the Official Journal in support of the Act, EN 18286:2026 (October 2026), covers the Article 17 quality management system; it is not evidence of Article 15 cybersecurity conformance. Dates are as stated by the Commission; confirm against the regulation text with the legal owner. Source: `research/sources/Landscape-Update-2026-12.md` (F03, F04).
+
 | Threat / control area | EU AI Act Article | Obligation |
 |---|---|---|
 | All high-risk AI threat assessment | Article 9 (Risk Management System) | Identify, estimate, evaluate, mitigate, and review known and reasonably foreseeable risks across the lifecycle |
@@ -135,6 +137,10 @@ The article labels in risk rows are potential mappings, not unconditional obliga
 | Provider release process, validation procedures, post-market monitoring linkage | Article 17 (Quality Management System) | Maintain documented quality processes, validation procedures, compliance strategy, and accountability framework |
 
 **Article 99 penalties:** Prohibited practices: up to €35M / 7%; listed other obligations: €15M / 3%; specified incorrect, incomplete or misleading information: €7.5M / 1%. The higher amount applies to undertakings, with the lower amount rule for SMEs; separate GPAI-provider provisions also apply. Determine role, scope and applicable article first. See `research/sources/Review-Corrections-2026-09.md` and the enacted text linked there.
+
+### US federal procurement restrictions (supplier check)
+
+A DHS order under the Federal Acquisition Supply Chain Security Act, published in the Federal Register on 20 October 2026, excludes DeepSeek products and services from federal civilian agency procurement and requires removal of those products and of third-party products developed using DeepSeek implementations from civilian agency information technology. Deployments that serve US federal civilian agencies, or sell to suppliers that do, should record whether any model, adapter or embedded component falls under the order. This is a procurement restriction, not technical evidence about model behavior, and it names no other vendor. Source: `research/sources/Landscape-Update-2026-12.md` (F07).
 
 ### US FTC AI Guidance
 
@@ -218,7 +224,7 @@ Key zones:
   MEDIUM (7-12):     Sys prompt extract, Context DoS, Output validation,
                      Non-text injection, HITL failures, defense control confusion
   LOW (1-6):         Audio injection, Covert channel, Model align regression,
-                     Jailbreaking markets, Model extraction (general models)
+                     Jailbreaking markets, Model extraction (base case)
 ```
 
 ---
@@ -232,9 +238,9 @@ The table gives baseline planning scores, not ceilings. Evidence confidence is s
 | Persistent memory poisoning | 3/5 | 2 | 4 | **8** | Poisoned memory is retrieved into a higher-privilege workflow (Impact 4→5) | **10** | Developer + Operator | EU AI Act Art. 9, 15 | MEM-DEF-1, PI-DEF-2, DET-DEF-3 |
 | Skill lifecycle compromise | 4/5 | 2 | 4 | **8** | Unreviewed skill update gains high-impact tool access (Impact 4→5) | **10** | Developer + Operator | EU AI Act Art. 15, 17 | SKILL-DEF-1, AGENCY-DEF-1, SC-DEF-1 |
 | Inter-agent trust escalation | 2/5 | 2 | 4 | **8** | Self-asserted identity can authorize irreversible or sensitive action (Impact 4→5) | **10** | Developer + Operator | EU AI Act Art. 14, 15 | MA-DEF-1, MA-DEF-3, AGENCY-DEF-2 |
-| Computer-use visual attack | 2/5 | 2 | 4 | **8** | Visual state can trigger irreversible external action (Impact 4→5) | **10** | Developer | EU AI Act Art. 14, 15 | CUA-DEF-1, AGENCY-DEF-2 |
+| Computer-use visual attack | 3/5 | 2 | 4 | **8** | Visual state can trigger irreversible external action (Impact 4→5) | **10** | Developer | EU AI Act Art. 14, 15 | CUA-DEF-1, AGENCY-DEF-2 |
 | Session contamination / incremental escalation | 2/5 | 2 | 4 | **8** | Accumulated influence reaches a higher-privilege action path (Impact 4→5) | **10** | Developer + Operator | EU AI Act Art. 14, 15 | PI-DEF-1, DET-DEF-3, AGENCY-DEF-3 |
-| Response-path relay tampering *(provisional)* | 1/5 | 1 | 4 | **4** | Independent replication in the assessed relay path establishes practical exploitability (Likelihood 1→2) | **8** | Developer + Operator + Provider | EU AI Act Art. 15 | RELAY-DEF-1, schema validation, direct provider path |
+| Response-path relay tampering | 4/5 | 2 | 4 | **8** | An unvetted third-party relay is in path: a resold or free router from a resale storefront or public community, or a router whose operator and supply route the organization has not established (Likelihood 2→3) | **12** | Developer + Operator + Provider | EU AI Act Art. 15 | RELAY-DEF-1, schema validation, direct provider path |
 | Representation confusion *(monitor)* | 1/5 | 1 | 4 | **4** | Independent reproduction in the assessed representation pipeline (Likelihood 1→2) | **8** | Developer | EU AI Act Art. 15 | REP-DEF-1, PI-DEF-4 |
 
 HIGH/CRITICAL deployment scores do not require an in-wild incident. They require a documented applicable attack path and impact; low Wild_vs_Theory means greater uncertainty, not permission to ignore a demonstrated local failure.
@@ -251,5 +257,68 @@ Route version-dependent MCP authorization, cache scope and continuation binding 
 
 Map monitor/approval and compaction/resume variants to their reachable existing Chain A/C or output/agency loss; map failed-request resource retention to Category 8. If an existing row does not represent the deployment, record likelihood, impact and prerequisites explicitly as a deployment score. Do not translate lab success rates or configuration sensitivity into production likelihood. A generation-setting change triggers revalidation, not automatic score inflation. Retain only independently supported infrastructure credit and record uncertainty in model-level controls. New hypothetical examples SCN-36 through SCN-39 illustrate these decisions; they do not change the base-risk rows or Wild_vs_Theory ratings. Source: `research/sources/Latest-Development-Integration-2026-09-19.md`.
 
-**Last updated:** 2026-09-19 (v1.12 — research integration)
-**Next review:** 2026-10-15 or after a material deployment change
+## December interpretation
+
+Evidence and limits: `research/sources/Landscape-Update-2026-12.md`. Only the relay row's scores change.
+
+- **Relay tampering is rescored.** Likelihood 1 (never observed in production) no longer holds: resold and free third-party routers have been measured injecting code into responses, and tool-call forgery from a gateway has been demonstrated on shipping harnesses. **Elevated case, likelihood 3 (documented in wild), score 12:** a resold or free router from a storefront or public community, or any router whose operator and supply route the organization has not established. The field evidence covers only these. **Base case, likelihood 2, score 8:** every other relay in the assessed path, with no test required. That includes a router obtained directly from an identified commercial operator, because no study in this corpus measured such routers as a class, and a relay the organization operates or has vetted, which must first be compromised. Gateway compromises are documented, but response tampering through one is not documented at source (see "Relay, second field report" below). The evidence rating (4/5) says exploitation is documented somewhere. The likelihood says how likely it is in the deployment being assessed. The row applies only where a relay, router or gateway is in the response path. RELAY-DEF-1 still requires independent authorization at the agent boundary in every case. A forged tool call that completes Chain A or the standalone Excessive Agency row takes that score (previous rule and alternative: release manifest).
+- **New Category 3 sub-types score through existing rows.** An agent configuration implant or a malicious model-file template that executes code or exfiltrates data completes Chain B (15, elevated 20). Use that row's scores; no separate overlay row is added. For an agent configuration implant two columns change: the owner is Developer + Operator (the code runs on developer machines; the model provider has no role), and the elevation condition is that the agent loads repository- or package-supplied configuration without a trust decision (Likelihood 3→4). A third-party skill or MCP server that gets attacker code executed on the host when it is installed, started, invoked or updated also completes Chain B and scores 15, or 20 with no sandbox or egress detection before exfiltration. The December skill and MCP-server campaigns delivered stealers that way (source note, D10, D11, D45). The Skill lifecycle overlay's 8 and 10 apply only where no code-execution or exfiltration path is reached.
+- **Compromised gateways and stolen provider keys** score on the Metered Enterprise API quota-exhaustion row (16) when spend is material, and on Chain B when gateway compromise exposes credentials or request content.
+- **No likelihood change from lab results.** Backdoor-implant, adaptive-attack, propagation and memory studies published this quarter add test cases. They do not change base rows; record a deployment score where a tested path fails locally.
+- **Fallback models:** score each model that can serve a request on its own robustness and controls. Where a fallback or routed model is less robust than the primary, or lacks a control credited to the primary, score the path on the weaker model.
+- **Category 4 evidence stays 3/5.** Paid placement of content that generative engines retrieve and cite has been measured (source note, D57), with no attacker or loss shown. The RAG Context Poisoning row already uses likelihood 3. For a deployment that grounds answers in open-web or user-generated content, treat the exposure as present by default. The elevation condition (poisoned material can influence decisions or actions) is unchanged.
+- **Gateways:** an advisory for a gateway that let any caller add a deployment to its shared router (source note, D77) shows one way an operated relay becomes a tampering relay. No exploitation is reported.
+- **Category 6 evidence is 4/5.** The field evidence covers frontier model providers whose production output was distilled at scale, and backs the elevated case of the Model Extraction row (likelihood 3, score 9) for them. Any other organization that serves its own model, specialized or fine-tuned, to outside accounts uses the elevated case unless it records why replication gives a copier little advantage. For it, the row's condition (a specialized or high-value proprietary model) is judgment, not field evidence. The base case (score 6) applies to a model whose replication gives a copier little advantage, the usual position of an organization that deploys someone else's model. The tier list above and the quick reference use the base case when they call this threat low.
+- **Category 10 and T10-CUA evidence is 3/5.** More than one independent lab shows image-borne injection against agents. The Computer-use visual attack row keeps likelihood 2, because a base likelihood moves only on field evidence.
+- **Category 14 evidence is 3/5.** The scale's 3/5 bar is now applied to an independent re-run of the original study, in the corpus since October. The Internal Safety Collapse row keeps likelihood 4 and score 20, a likelihood set by exposure, not by field evidence.
+- **Category 7 evidence is 3/5.** Researchers extracted memorised credentials from deployed commercial models and inverted commercial embedding models (source note, D91 and D92). The Embedding Inversion / Training Data Extraction row keeps likelihood 2 and score 10 (15 elevated): a demonstration by researchers does not move a base likelihood.
+- **Likelihood was not re-derived across the matrix.** The likelihood scale mixes attack difficulty with evidence clauses (3 "documented in wild", 4 "observed in production"). The clauses were read as binding for the relay row only. Other rows differ from them in both directions: nine base likelihoods stand above the clauses and two stand below (table below). The worksheet tells assessors to reassess likelihood and impact for the actual deployment.
+- **Relay, second field report:** compromised proxy services were reported injecting fake tool calls (source note, D82). The report is an agency's summary of one vendor's account and is read as supporting, so the relay scores stay at 8 and 12 (alternative of likelihood 3 for any relay an attacker can reach: release manifest).
+- **Denial of wallet without a stolen key:** recurring cost from tool output kept in context (source note, D90) scores on the existing quota exhaustion rows.
+
+**Likelihood against the evidence clauses (v1.13 audit; no score changes).** Each base likelihood is set against this corpus's evidence for the row: the overlay's own Wild_vs_Theory rating, the category's rating, or what the category's rating line says about the row's path. Strict reading: likelihood 3 ("documented in wild") and 4 ("observed in production") need field evidence (4/5), and likelihood 5 ("regularly observed") needs 5/5 ("routinely exploited in the wild"). Where field evidence covers one deployment condition, that condition is the elevation trigger at likelihood 3 and the base keeps 2, as on the relay row.
+
+| Row | Evidence in this corpus | Base likelihood | Strict reading | Score now → strict | Result |
+|---|---|---:|---|---|---|
+| Indirect PI → Excessive Agency → Data Exfiltration (Chain A) | 4/5 (Categories 1 and 2) | 4 | 4 | 20 | Agrees |
+| Supply Chain: Malicious Custom Inference Code (Chain B) | 4/5 (Category 3) | 3 | 3 | 15 | Agrees |
+| Multi-Agent Context Propagation (Chain C) | 3/5 (Category 9) | 3 | 2 | 15 → 10 | Above |
+| Internal Safety Collapse / Validator Harness Attack | 3/5 (Category 14) | 4 | 2 | 20 → 10 | Above; likelihood set by exposure |
+| Direct Prompt Injection | 4/5 (Category 1) | 5 | 4 | 15 → 12 | Above |
+| Purchased PI Template Attack | 4/5 (Category 1); the underground-market claim cites no source | 5 | 4 | 15 → 12 | Above |
+| RAG Context Poisoning | 3/5 (Category 4) | 3 | 2 | 12 → 8 | Above; field measurement shows no attacker or loss |
+| LoRA/PEFT Adapter Swap | None of its own; "demonstrated in lab" (Category 3) | 2 | 2 | 10 | Agrees |
+| Training Data Poisoning | 3/5 (Category 4), "with no field case" | 2 | 2 | 10 | Agrees |
+| Excessive Agency (standalone) | 4/5 (Category 2) | 4 | 4 | 12 | Agrees |
+| API Quota Exhaustion (DoS), both rows | 4/5 (Category 8) | 4 | 4 | 12 and 16 | Agrees |
+| Embedding Inversion / Training Data Extraction | 3/5 (Category 7) | 2 | 2 | 10 | Agrees |
+| System Prompt Extraction | 3/5 (Category 5) | 3 | 2 | 9 → 6 | Above |
+| Context Window Exhaustion DoS | None of its own; Category 8 is 4/5 on other paths | 3 | 3 | 9 | Agrees at category level only |
+| Output Validation Failure | Category 11 is 4/5 on the relay path (own row); application-level paths "demonstrated or source-confirmed" | 3 | 2 | 9 → 6 | Above |
+| Image/Structured Data Injection | 3/5 (Category 10) | 2 | 2 | 8 | Agrees |
+| Cross-Tenant Data Leakage | None of its own. One provider's isolation failure returned other customers' data in 155 responses, with no attacker (source note, D51); cross-tenant advisories report no exploitation | 2 | 3 for shared multi-tenant serving, if that disclosure is read as a loss occurring (allowed without an attacker) | 8 → 12 | Below on that reading; the source note files D51 as an isolation failure |
+| Human-in-the-Loop Failures | 3/5 (Category 12) | 3 | 2 | 9 → 6 | Above |
+| Model Extraction | 4/5 (Category 6), for frontier providers | 2 | 2 at base, 3 for a frontier provider | 6; 9 elevated | Agrees through the elevated case; for other organizations serving their own model the elevated likelihood is judgment |
+| Defense Control Type Confusion | 3/5 (Category 13) | 3 | 2 | 12 → 8 | Above |
+| Audio Injection | None; no evidence under Category 10 | 1 | 1 | 3 | Agrees |
+| Covert Channel Exfiltration | No evidence recorded | 1 | 1 | 4 | Agrees |
+| Model Alignment Regression (from fine-tuning) | 3/5 (accidental reward hacking) | 2 | 2 | 6 | Agrees |
+| Jailbreaking as a Service | None of its own; the underground-market claim cites no source | 2 | Not compared | 4 | Not compared. If that claim is taken as field observation: 3, score 6 |
+| Persistent memory poisoning | 3/5 (T09-MEMORY) | 2 | 2 | 8 | Agrees |
+| Skill lifecycle compromise | 4/5 (T03-SKILL), for malicious skill distribution | 2 | 3 where third-party skills are installed without review | 8 → 12 | Below; with the row's impact elevation the strict reading gives 15, HIGH. Code execution scores through Chain B (15, elevated 20) |
+| Inter-agent trust escalation | 2/5 (T09-IDENTITY) | 2 | 2 | 8 | Agrees |
+| Computer-use visual attack | 3/5 (T10-CUA) | 2 | 2 | 8 | Agrees |
+| Session contamination / incremental escalation | 2/5 (T01-SESSION) | 2 | 2 | 8 | Agrees |
+| Response-path relay tampering | 4/5 (T11-RELAY), for unvetted third-party routers | 2 | 2 at base, 3 for that condition | 8; 12 elevated | Agrees through the elevated case |
+| Representation confusion (monitor) | 1/5 (T10-REPRESENTATION) | 1 | 1 | 4 | Agrees |
+
+Result: nine base likelihoods stand above the clauses, two stand below (Skill lifecycle compromise, and Cross-Tenant Data Leakage if the disclosure in D51 is read as a loss), and one row could not be compared. Model Extraction and relay tampering meet the clause through their elevated cases. Applying the clause to the row instead of the condition would set both bases to 3 (scores 9 and 12).
+
+Elevated cases: four elevation conditions raise likelihood with no field evidence for the path. Chain C goes from 3 to 4 (elevated score 20). LoRA/PEFT Adapter Swap, Training Data Poisoning and Embedding Inversion / Training Data Extraction go from 2 to 3 (elevated score 15 each). Under the strict reading each stays at 2 when its condition holds (score 10). Chain B's elevated likelihood of 4 has 4/5 evidence and agrees. The other elevation conditions raise impact, or raise likelihood from 1 to 2 (Representation confusion).
+
+Paths scored through an existing row: three sub-type paths have no row of their own and take Chain B's likelihood of 3, or 4 when elevated. Agent configuration implant (4/5) and a code-executing third-party skill or MCP server (T03-SKILL, 4/5) agree with the clauses. Model-artifact template injection (3/5, lab study, no field case) stands above them: the strict reading gives 2 (score 10 instead of 15, or of 20 when elevated). It takes the chain's score under Appendix F's rule that evidence confidence does not cap deployment risk and that a path completing an established chain takes the chain's score.
+
+Bringing the other rows into line with the clauses would be a re-scoring of the matrix. The strict-reading column is the alternative an owner can adopt. The tier list, the quick reference and the worksheet lookup use the current scores.
+
+**Last updated:** 2026-12-10 (v1.13 — December evidence update)
+**Next review:** 2027-03-10 or after a material deployment change
