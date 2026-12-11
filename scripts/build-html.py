@@ -91,6 +91,8 @@ def build_data_block(data: dict, no_md: bool) -> str:
         lines.append(f"const ZONES = {js(data['zones'])};")
     if data.get("chains"):
         lines.append(f"const CHAINS = {js(data['chains'])};")
+    if data.get("exhibit"):
+        lines.append(f"const EXHIBIT = {js(data['exhibit'])};")
 
     # Embed MD->HTML for every sidebar section that exposes markdown files.
     # The doc viewer in llm-threat-model.html dispatches on section name, so
