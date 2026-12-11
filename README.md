@@ -2,6 +2,8 @@
 
 **Release v1.13** · Pilot candidate · Updated 2026-12-10
 
+### ▶ [Open the interactive threat model](https://lysol321.github.io/llm-threat-model/)
+
 This threat model is for engineering teams assessing LLM deployments. It assumes no ML security expertise for the assessment session; some of the deployment tests it then calls for need a specialist. The framework covers 14 threat categories, 3 canonical attack chains plus scoped agentic trust-boundary branches, a layered defense playbook, a risk matrix with regulatory mapping, and an engineering worksheet designed for a 3-person team to complete in under 4 hours (a design target, not a measured time).
 
 > **Disclaimer.** This is independent personal research by the author, developed on personal time and built solely from publicly available sources (OWASP, MITRE ATLAS, published CVEs, academic papers, and vendor documentation). It is **not** affiliated with, sponsored by, or derived from any employer, client, or government work, and contains no proprietary, classified, or controlled information. It is provided for defensive and educational purposes only. All views are the author's own.
