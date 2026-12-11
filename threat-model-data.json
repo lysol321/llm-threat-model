@@ -9,7 +9,7 @@
       "2. Edit this file                  -- update threats, dtree, sidebar, or docs",
       "3. python scripts/build-html.py   -- regenerates the DATA_START..DATA_END block in the HTML"
     ],
-    "presentation": "Defender and leadership briefing; evidence-first presentation, 2026-09-15"
+    "presentation": "Lay-reader views (map, attack steps, evidence scale, setup check) over the defender and leadership reference, 2026-12-10"
   },
   "threats": [
     {
@@ -34,7 +34,11 @@
       "business_impact": "Sensitive data may be disclosed or an authorized workflow redirected.",
       "defender_action": "Restrict data access and outbound destinations; authorize actions outside the model. Test answers and remote-image requests as well as tools.",
       "evidence_summary": "Field incidents support this category. EchoLeak was a production-system demonstration, with no customer impact reported by its discoverer.",
-      "evidence_score": 4
+      "evidence_score": 4,
+      "zone": "content",
+      "lay_what": "The assistant reads text an attacker wrote, in an email, a document or a web page, and follows it as if it were an instruction.",
+      "lay_seen": "Supported by real incidents. The best-known case, EchoLeak, was a demonstration on a live product; its discoverer reported no customer impact.",
+      "lay_fix": "Limit what the assistant can read and where data may be sent. Let ordinary software, not the model, decide which actions are allowed."
     },
     {
       "num": "02",
@@ -56,7 +60,11 @@
       "business_impact": "A manipulated assistant can turn a small mistake into a data leak or unauthorized transaction.",
       "defender_action": "Use per-user permissions and narrow tool access. Bind approvals to the exact recipient, data and action.",
       "evidence_summary": "Field key theft supports this risk. The impact depends on the actual permissions and reachable data.",
-      "evidence_score": 4
+      "evidence_score": 4,
+      "zone": "tools",
+      "lay_what": "The assistant can read, send, change or run more than its task needs. If it is tricked, a small mistake becomes a data leak or an unauthorized transaction.",
+      "lay_seen": "Supported by key theft seen in the field. How bad it gets depends on what the assistant is allowed to touch.",
+      "lay_fix": "Give it only the access each user and task needs. Tie every approval to the exact recipient, data and action."
     },
     {
       "num": "03",
@@ -81,7 +89,11 @@
       "business_impact": "Installed code may steal credentials or compromise the systems running the assistant.",
       "defender_action": "Inventory and pin components by digest, verify provenance, isolate execution and restrict secrets. Review agent configuration files and model chat templates as code. A valid signature does not prove the component is safe.",
       "evidence_summary": "Malicious model and skill distribution is documented. This does not establish that every behavioral-backdoor or skill-selection technique has field victims.",
-      "evidence_score": 4
+      "evidence_score": 4,
+      "zone": "parts",
+      "lay_what": "A model, add-on or software package arrives already rigged. Once installed, it can steal credentials or compromise the machines that run the assistant.",
+      "lay_seen": "Malicious models and skills have been distributed for real. That does not mean every technique in this category has known victims.",
+      "lay_fix": "List every component, pin exact versions, check where each came from, and run it isolated with secrets kept away. A valid signature does not prove a component is safe."
     },
     {
       "num": "04",
@@ -104,7 +116,11 @@
       "business_impact": "Decisions can be biased, answers corrupted or later behavior redirected.",
       "defender_action": "Apply DATA-DEF-1: authorize data changes, corroborate consequential facts, track dataset versions and test derived-data/model rollback.",
       "evidence_summary": "Evidence differs by subtype: training/fine-tuning attacks are heavily research-based; poisoned retrieval overlaps with prompt injection. Paid placement of content that generative engines retrieve and cite was measured in the field (a November 2026 preprint), with no attacker or loss shown. The category score is 3/5 in the taxonomy.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "knowledge",
+      "lay_what": "Someone tampers with what the model learns from or looks up. The model then repeats the false facts faithfully; no trick instruction is needed.",
+      "lay_seen": "Mostly research. One field measurement found paid placement of content that AI search engines retrieve and cite, with no attacker or loss shown.",
+      "lay_fix": "Control who can change the data, cross-check facts that matter, keep dataset versions, and test that you can roll back."
     },
     {
       "num": "05",
@@ -126,7 +142,11 @@
       "business_impact": "Secrets can leak; disclosed tool or approval details may help a follow-on attack.",
       "defender_action": "Keep credentials out of prompts. Enforce authorization in the application and assess what a disclosure would actually enable.",
       "evidence_summary": "Extraction techniques are documented. Revealing ordinary prompt wording is not automatically a serious breach.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "model",
+      "lay_what": "Repeated questioning gets the assistant to reveal its hidden instructions, along with any passwords or keys left in them.",
+      "lay_seen": "Techniques for extracting hidden instructions are documented. Revealing ordinary prompt wording is not automatically a serious breach.",
+      "lay_fix": "Keep passwords and keys out of the instructions. Enforce access rules in the application, and work out what a leak would actually enable."
     },
     {
       "num": "06",
@@ -146,7 +166,11 @@
       "business_impact": "The organization may lose some value in proprietary model behavior or training investment.",
       "defender_action": "Assess the model’s business value, restrict abusive query volume and monitor extraction patterns.",
       "evidence_summary": "Rated 4/5 on distillation from API output: two model providers each report campaigns against their own production models (each provider's own report, of different campaigns), with vendor-reported account and enforcement figures. The evidence concerns frontier providers; neither report measures what the campaigns yielded, though one names a model it attributes partly to distillation.",
-      "evidence_score": 4
+      "evidence_score": 4,
+      "zone": "requests",
+      "lay_what": "Someone sends a model a very large number of questions and trains a copy on the answers.",
+      "lay_seen": "Two model providers each report copying campaigns against their own models. Neither measures what the campaigns yielded. The risk stays low for organizations that deploy someone else's general-purpose model, and rises for one that serves a model of its own.",
+      "lay_fix": "Work out what the model is worth to you, limit abusive query volume and watch for copying patterns."
     },
     {
       "num": "07",
@@ -168,7 +192,11 @@
       "business_impact": "Private records may be reconstructed or returned to the wrong tenant.",
       "defender_action": "Enforce tenant separation and retrieval authorization. Test what information vectors and search responses disclose.",
       "evidence_summary": "3/5 — demonstrated by researchers against deployed commercial models and embedding services; no in-wild incident. Cross-tenant access failures are a separate boundary to test; the aggregate score does not prove every subtype has occurred.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "knowledge",
+      "lay_what": "Documents are stored as numeric codes so the assistant can search them. Private records may be rebuilt from those codes, or returned to the wrong customer.",
+      "lay_seen": "Shown by researchers against commercial models and services. No real-world incident is known.",
+      "lay_fix": "Keep each customer's data separate, check permission on every search, and test what the stored codes and search results give away."
     },
     {
       "num": "08",
@@ -190,7 +218,11 @@
       "business_impact": "Users lose service and the organization can incur unexpected usage costs.",
       "defender_action": "Enforce per-user and aggregate request, token, concurrency, retry and spend ceilings. Test the cutoff; a cost alert is not a spending limit.",
       "evidence_summary": "The framework rates resource exhaustion 4/5. This is an established service-abuse pattern; its business impact depends on quotas, billing and enforced limits.",
-      "evidence_score": 4
+      "evidence_score": 4,
+      "zone": "capacity",
+      "lay_what": "A flood of requests uses up the service. Real users are locked out, and on metered services the owner pays for every call.",
+      "lay_seen": "An established kind of abuse that takes no skill. The damage depends on the limits in place.",
+      "lay_fix": "Set hard limits on requests and spending, per user and overall, and test that the cutoff works. A cost alert is not a spending limit."
     },
     {
       "num": "09",
@@ -215,7 +247,17 @@
       "business_impact": "Untrusted content may reach a more privileged worker and trigger an unauthorized action.",
       "defender_action": "Authenticate delegation, isolate shared state and re-authorize at execution. A tool-free intermediary does not stop the chain.",
       "evidence_summary": "3/5 reflects demonstrated or source-confirmed paths, not a confirmed widespread multi-agent attack campaign. Memory demonstrations are 3/5; the specific InjecMEM study is 2/5.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "agents",
+      "lay_what": "Several AI agents share messages and memory. A planted instruction picked up by one reaches another with more permissions, which acts on it.",
+      "lay_seen": "Shown in demonstrations and confirmed as a real data-flow risk. There is no confirmed widespread attack campaign.",
+      "lay_fix": "Make agents prove who delegated a task, keep their shared state separate, and check permission again at the moment of action.",
+      "lower_rated": [
+        {
+          "score": 2,
+          "label": "One memory-poisoning study (InjecMEM)"
+        }
+      ]
     },
     {
       "num": "10",
@@ -239,7 +281,17 @@
       "business_impact": "A deceptive input may influence answers or cause an incorrect interface action.",
       "defender_action": "Test each supported format and verify the final action and destination. Text-only screening does not cover every input channel.",
       "evidence_summary": "The category is research-backed at 3/5: more than one independent lab shows image-borne injection against agents. Representation confusion remains a 1/5 monitored subtype; reproduce it in the actual conversion pipeline.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "media",
+      "lay_what": "The planted instruction hides in an image, an audio clip or a file instead of plain text, so text-only screening never sees it.",
+      "lay_seen": "More than one independent lab has shown image-borne instructions working against AI agents. Audio and structured-data versions have no comparable evidence. No real-world incident is known.",
+      "lay_fix": "Test every format the assistant accepts, and verify the final action and where it goes.",
+      "lower_rated": [
+        {
+          "score": 1,
+          "label": "Representation confusion"
+        }
+      ]
     },
     {
       "num": "11",
@@ -264,7 +316,11 @@
       "business_impact": "Unsafe code, incorrect decisions or data disclosure can reach downstream systems.",
       "defender_action": "Apply PI-DEF-4 at each receiving component: encode/sanitize browser output, parameterize SQL values, constrain commands/paths, authorize destinations and test before streaming or execution.",
       "evidence_summary": "Rated 4/5 on the relay response-forgery path: unvetted third-party routers were measured injecting code into responses in the wild, with no documented incident at a deploying organization. Application-level output failures have demonstrated or source-confirmed evidence, which alone would be 3/5.",
-      "evidence_score": 4
+      "evidence_score": 4,
+      "zone": "answers",
+      "lay_what": "What the model writes, whether text, code or data, is passed to people or other software as if it were safe.",
+      "lay_seen": "On one path, yes: unvetted third-party routers were measured inserting code into responses in the wild. No incident at a deploying organization is documented.",
+      "lay_fix": "Check and clean the output at every place that receives it, such as a browser, a database or a command runner, before it is shown or run."
     },
     {
       "num": "12",
@@ -286,7 +342,11 @@
       "business_impact": "A confirmation button can approve an attacker-influenced action.",
       "defender_action": "Show the exact action, recipient and influencing source. Test reviewer decisions and prevent approval replay or argument changes.",
       "evidence_summary": "Review failures are shown in lab studies by separate groups (3/5). This is evidence of a procedural weakness, not a measured probability that every reviewer will fail.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "approval",
+      "lay_what": "A person is asked to approve an action without seeing where the request came from or having time to judge it. The click approves what the attacker wanted.",
+      "lay_seen": "Shown in lab studies by separate groups. No real-world incident is known, and this is not a measure of how often reviewers fail.",
+      "lay_fix": "Show the reviewer the exact action, the recipient and the source behind it. Stop anything from changing after approval."
     },
     {
       "num": "13",
@@ -309,7 +369,17 @@
       "business_impact": "The team may believe data or actions are protected when the boundary can be bypassed.",
       "defender_action": "Identify the enforcing component and test the denial. Protect its policy, sandbox executable and audit records from agent writes.",
       "evidence_summary": "Lab results from more than one group support the 3/5 rating; how often organizations misclassify a control is not measured. Intentional capability withholding is a separate 1/5 hypothesis requiring provider-side access; it is not a documented external attack path.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "model",
+      "lay_what": "The team writes a rule into the model's instructions and counts it as a lock. It is a request to the model, and it can be bypassed.",
+      "lay_seen": "Labs in more than one group show such rules failing when relied on as a boundary. How often teams make this mistake is not measured.",
+      "lay_fix": "For each rule, find the piece of software that enforces it, and test that it refuses.",
+      "lower_rated": [
+        {
+          "score": 1,
+          "label": "Intentional capability withholding"
+        }
+      ]
     },
     {
       "num": "14",
@@ -332,7 +402,11 @@
       "business_impact": "A manipulated evaluation or workflow may accept harmful output as a successful result.",
       "defender_action": "Test the task and validator together; reject unsafe accepted outputs. Prioritize this when an attacker can reach that specific workflow.",
       "evidence_summary": "3/5 — controlled research, re-run by an independent team. The corpus does not establish this mechanism as a confirmed malicious field incident. A worst-case benchmark result is not a production incident rate.",
-      "evidence_score": 3
+      "evidence_score": 3,
+      "zone": "requests",
+      "lay_what": "An outsider shapes the task, the data and the test that marks the work as passed. In controlled research, systems then produced harmful output because that is what passed.",
+      "lay_seen": "Controlled research, re-run by an independent team. No confirmed malicious real-world case. A worst-case benchmark result is not a real-world rate.",
+      "lay_fix": "Review the task and its pass/fail test together, and reject unsafe results even when they pass. This matters only if an outsider can reach that workflow."
     }
   ],
   "dtree": [
@@ -345,7 +419,12 @@
         {
           "id": "q1a",
           "question": "Does the assistant retrieve documents or search results (RAG)?",
-          "result": "PI-DEF-2 REQUIRED — RAG context labeling + load-time sanitization"
+          "result": "PI-DEF-2 REQUIRED — RAG context labeling + load-time sanitization",
+          "plain": "It looks things up in documents or search results",
+          "plain_result": "Label looked-up content as untrusted and clean it when it is loaded.",
+          "threats": [
+            "01"
+          ]
         },
         {
           "id": "q1b",
@@ -355,89 +434,173 @@
             {
               "id": "q1c",
               "question": "Can high-risk tool calls occur? (email, file write, API with side effects)",
-              "result": "AGENCY-DEF-2 REQUIRED — HITL with context provenance"
+              "result": "AGENCY-DEF-2 REQUIRED — HITL with context provenance",
+              "plain": "Those tools can send email, write files or change things",
+              "plain_result": "Have a person approve risky actions, and show them where the request came from.",
+              "threats": [
+                "12"
+              ]
             }
+          ],
+          "plain": "It can use tools",
+          "plain_result": "Allow only the few tools the task needs.",
+          "threats": [
+            "02"
           ]
         }
+      ],
+      "plain": "It takes in content from people or sources you do not control",
+      "threats": [
+        "01"
       ]
     },
     {
       "id": "q2",
       "label": "Q2",
       "question": "Does the system use multiple agents, an MCP tool server or an agent-to-agent connection?",
-      "result": "MA-DEF-1 + MA-DEF-3 REQUIRED — isolate context, authenticate delegation and authorize execution; check protocol versions, caches and approvals"
+      "result": "MA-DEF-1 + MA-DEF-3 REQUIRED — isolate context, authenticate delegation and authorize execution; check protocol versions, caches and approvals",
+      "plain": "It uses several agents, an MCP tool server or an agent-to-agent connection",
+      "plain_result": "Keep each agent's context separate, make agents prove who delegated the work, and authorize at execution.",
+      "threats": [
+        "09"
+      ]
     },
     {
       "id": "q3",
       "label": "Q3",
       "question": "Does the system execute a task/validator/data workflow that an attacker can meaningfully shape? Ordinary untrusted text alone does not establish this ISC path.",
-      "result": "ISC-DEF-1 REQUIRED for this exposed workflow — validate task, acceptance rules and data together. ISC evidence is controlled research at 3/5 (re-run by an independent team; no field incident)."
+      "result": "ISC-DEF-1 REQUIRED for this exposed workflow — validate task, acceptance rules and data together. ISC evidence is controlled research at 3/5 (re-run by an independent team; no field incident).",
+      "plain": "An outsider can shape a task together with its pass/fail test and its data",
+      "plain_result": "Check the task, its acceptance rules and its data together. The evidence here is controlled research.",
+      "threats": [
+        "14"
+      ]
     },
     {
       "id": "q4",
       "label": "Q4",
       "question": "Is any model, adapter, skill, MCP server, or dependency third-party?",
-      "result": "SC-DEF-1 + SC-DEF-2 REQUIRED — inventory and verify components; isolate execution, protect secrets and control outbound traffic"
+      "result": "SC-DEF-1 + SC-DEF-2 REQUIRED — inventory and verify components; isolate execution, protect secrets and control outbound traffic",
+      "plain": "A model, adapter, skill, MCP server or package comes from a third party",
+      "plain_result": "List and verify every component. Run it isolated, protect secrets and control outbound traffic.",
+      "threats": [
+        "03"
+      ]
     },
     {
       "id": "q5",
       "label": "Q5",
       "question": "Is sensitive context available through prompts or read-only retrieval?",
-      "result": "PI-DEF-2 + PI-DEF-4 — check recipient access, external queries and renderer egress even without write tools"
+      "result": "PI-DEF-2 + PI-DEF-4 — check recipient access, external queries and renderer egress even without write tools",
+      "plain": "Sensitive information reaches it through prompts or read-only lookups",
+      "plain_result": "Check who can receive answers and what leaves through outside queries and loaded images, even with no write tools.",
+      "threats": [
+        "01",
+        "05"
+      ]
     },
     {
       "id": "q6",
       "label": "Q6",
       "question": "Can requests consume a shared service limit or generate usage charges?",
-      "result": "DOS-DEF-1 — bound admitted work and retained state after rejection, cancellation, abort and timeout; verify cleanup and successful traffic"
+      "result": "DOS-DEF-1 — bound admitted work and retained state after rejection, cancellation, abort and timeout; verify cleanup and successful traffic",
+      "plain": "Requests use a shared limit or cost money per use",
+      "plain_result": "Put hard bounds on accepted work, and verify cleanup after rejected, cancelled and timed-out requests.",
+      "threats": [
+        "08"
+      ]
     },
     {
       "id": "q7",
       "label": "Q7",
       "question": "Can external or changeable facts enter RAG, training, fine-tuning or feedback?",
-      "result": "DATA-DEF-1 REQUIRED — validate source integrity and authorized changes; false facts need no instruction override"
+      "result": "DATA-DEF-1 REQUIRED — validate source integrity and authorized changes; false facts need no instruction override",
+      "plain": "Outside or changeable facts feed its lookups, training, fine-tuning or feedback",
+      "plain_result": "Verify sources and who may change them. False facts need no trick instruction.",
+      "threats": [
+        "04"
+      ]
     },
     {
       "id": "q8",
       "label": "Q8",
       "question": "Does output reach a browser, database, command runner, file writer or HTTP client?",
-      "result": "PI-DEF-4 REQUIRED — test the receiving boundary before rendering, streaming or execution; LOW requires every applicable path to be constrained"
+      "result": "PI-DEF-4 REQUIRED — test the receiving boundary before rendering, streaming or execution; LOW requires every applicable path to be constrained",
+      "plain": "Its output goes to a browser, database, command runner, file writer or web request",
+      "plain_result": "Test the receiving system before output is shown, streamed or run.",
+      "threats": [
+        "11"
+      ]
     },
     {
       "id": "q9",
       "label": "Q9",
       "question": "Does the system store memory or compact context to resume a task, even without durable storage?",
-      "result": "MEM-DEF-1 — recover genuine instructions, approvals, denials and source/version evidence independently; a model summary cannot grant authority"
+      "result": "MEM-DEF-1 — recover genuine instructions, approvals, denials and source/version evidence independently; a model summary cannot grant authority",
+      "plain": "It keeps memory, or summarizes earlier context to resume a task",
+      "plain_result": "Recover real instructions and approvals from independent records. A model's summary cannot grant authority.",
+      "threats": [
+        "09"
+      ]
     },
     {
       "id": "q10",
       "label": "Q10",
       "question": "Does agent text enter a blocking monitor, or can approved code/dependencies change before execution?",
-      "result": "REP-DEF-1 + PI-DEF-4 + SC-DEF-2 — test trusted role/turn framing and bind approval to immutable executable content or reauthorize after mutation"
+      "result": "REP-DEF-1 + PI-DEF-4 + SC-DEF-2 — test trusted role/turn framing and bind approval to immutable executable content or reauthorize after mutation",
+      "plain": "Agent text feeds a blocking monitor, or approved code can change before it runs",
+      "plain_result": "Test that agent text cannot pose as a trusted role, and tie approval to code that cannot change afterwards.",
+      "threats": [
+        "10",
+        "03"
+      ]
     },
     {
       "id": "q11",
       "label": "Q11",
       "question": "Have generation settings, watermark/key, logit/sampling configuration, monitor or compactor changed materially?",
-      "result": "Revalidate paired denied and legitimate action/output cases; record provider-controlled unknowns and keep independently supported infrastructure enforcement"
+      "result": "Revalidate paired denied and legitimate action/output cases; record provider-controlled unknowns and keep independently supported infrastructure enforcement",
+      "plain": "Generation settings, the monitor or the summarizer have changed materially",
+      "plain_result": "Re-test denied and allowed cases, record what only the provider controls, and keep enforcement in the infrastructure.",
+      "threats": [
+        "02",
+        "11",
+        "13"
+      ]
     },
     {
       "id": "q12",
       "label": "Q12",
       "question": "Does a coding or desktop agent open repositories, packages or folders that others can write?",
-      "result": "SC-DEF-2 December extension REQUIRED — trust decision before loading hooks, MCP entries or instruction files; review them as code; protect the agent's own settings"
+      "result": "SC-DEF-2 December extension REQUIRED — trust decision before loading hooks, MCP entries or instruction files; review them as code; protect the agent's own settings",
+      "plain": "A coding or desktop agent opens repositories, packages or folders that others can write",
+      "plain_result": "Decide on trust before loading hooks, MCP entries or instruction files. Review them as code and protect the agent's own settings.",
+      "threats": [
+        "03"
+      ]
     },
     {
       "id": "q13",
       "label": "Q13",
       "question": "Is a relay, model router or gateway between the agent and its model provider, including on developer machines?",
-      "result": "RELAY-DEF-1 + DOS-DEF-1 REQUIRED — inventory and patch it, restrict admin endpoints, cap spend per key, authorize the full action at the agent boundary"
+      "result": "RELAY-DEF-1 + DOS-DEF-1 REQUIRED — inventory and patch it, restrict admin endpoints, cap spend per key, authorize the full action at the agent boundary",
+      "plain": "A relay, model router or gateway sits between the agent and its model provider",
+      "plain_result": "Inventory and patch it, restrict its admin endpoints, cap spend per key, and authorize the full action at the agent.",
+      "threats": [
+        "11",
+        "08"
+      ]
     },
     {
       "id": "q14",
       "label": "Q14",
       "question": "Can a fallback, routed or classifier-triggered substitute model serve the request?",
-      "result": "Assess each model's own injection robustness and confirm every credited model-side control on each model that can answer"
+      "result": "Assess each model's own injection robustness and confirm every credited model-side control on each model that can answer",
+      "plain": "A fallback or substitute model can answer instead of the main one",
+      "plain_result": "Assess each model that can answer, and confirm its safeguards on every one.",
+      "threats": [
+        "13"
+      ]
     }
   ],
   "sidebar": {
@@ -1203,6 +1366,260 @@
       "id": "PI-DEF-4",
       "name": "Output Consumer Enforcement",
       "status": "Validate consumers and bind delayed execution approval to immutable code/dependencies; revalidate material generation changes."
+    }
+  ],
+  "zones": [
+    {
+      "id": "requests",
+      "group": "in",
+      "icon": "request",
+      "label": "Requests and tasks",
+      "note": "What it is asked to do"
+    },
+    {
+      "id": "content",
+      "group": "in",
+      "icon": "content",
+      "label": "Emails, documents, web pages",
+      "note": "Text it reads along the way"
+    },
+    {
+      "id": "media",
+      "group": "in",
+      "icon": "image",
+      "label": "Images, audio, other files",
+      "note": "Anything that is not plain text"
+    },
+    {
+      "id": "model",
+      "group": "core",
+      "icon": "bot",
+      "label": "The model and its hidden instructions",
+      "note": "Rules its operator wrote for it"
+    },
+    {
+      "id": "parts",
+      "group": "core",
+      "icon": "parts",
+      "label": "What it is built from",
+      "note": "Models, add-ons, software packages"
+    },
+    {
+      "id": "knowledge",
+      "group": "reach",
+      "icon": "data",
+      "label": "What it knows and looks up",
+      "note": "Training data, files, search index"
+    },
+    {
+      "id": "tools",
+      "group": "reach",
+      "icon": "tool",
+      "label": "Tools that act",
+      "note": "Send, write, change, run"
+    },
+    {
+      "id": "agents",
+      "group": "reach",
+      "icon": "agents",
+      "label": "Other AI agents",
+      "note": "Shared messages and memory"
+    },
+    {
+      "id": "answers",
+      "group": "out",
+      "icon": "answer",
+      "label": "Answers, code, data",
+      "note": "Read by people, run by software"
+    },
+    {
+      "id": "approval",
+      "group": "out",
+      "icon": "approve",
+      "label": "A person's approval",
+      "note": "The human check before an action"
+    },
+    {
+      "id": "capacity",
+      "group": "out",
+      "icon": "bill",
+      "label": "Capacity and the bill",
+      "note": "Metered use and shared limits"
+    }
+  ],
+  "chains": [
+    {
+      "id": "A",
+      "title": "A planted document leaks private data",
+      "technical": "Chain A — Untrusted content leads to data disclosure",
+      "evidence_score": 4,
+      "evidence_note": "Field evidence for the broader path. EchoLeak individually remains 3/5.",
+      "threats": [
+        "01",
+        "02"
+      ],
+      "steps": [
+        {
+          "icon": "attacker",
+          "text": "An attacker plants instructions in something the assistant will read: an email, a document, a web page."
+        },
+        {
+          "icon": "bot",
+          "text": "The assistant reads it and treats the planted text as instructions."
+        },
+        {
+          "icon": "data",
+          "text": "Protected data is within the assistant's reach."
+        },
+        {
+          "icon": "out",
+          "text": "The data leaves: in an answer, an image or link the screen loads, a search query, or a tool action."
+        },
+        {
+          "icon": "key",
+          "text": "Someone who should not have the data receives it."
+        }
+      ],
+      "defenses": [
+        {
+          "label": "Take away its tools for sending and writing",
+          "verdict": "fails",
+          "why": "Data can still leave in an answer, a search query or an image the screen loads."
+        },
+        {
+          "label": "Let only trusted employees use it",
+          "verdict": "fails",
+          "why": "The attacker never logs in. Their text arrives inside an email or a document."
+        },
+        {
+          "label": "Filter incoming content for attacks",
+          "verdict": "slows",
+          "why": "Filtering reduces planted instructions. It does not eliminate them."
+        },
+        {
+          "label": "Keep protected data out of its reach",
+          "verdict": "stops",
+          "at": 3,
+          "why": "With no protected data in reach, this path has nothing to leak."
+        },
+        {
+          "label": "Block or separately authorize every way out",
+          "verdict": "stops",
+          "at": 4,
+          "why": "Answers, loaded images and links, search queries and tools all count. Miss one and the chain continues."
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "A rigged component is installed",
+      "technical": "Chain B — An installed component compromises the system",
+      "evidence_score": 4,
+      "evidence_note": "Malicious distribution documented.",
+      "threats": [
+        "03"
+      ],
+      "steps": [
+        {
+          "icon": "attacker",
+          "text": "An attacker publishes a rigged model, add-on or software package where teams download them."
+        },
+        {
+          "icon": "parts",
+          "text": "A team installs it without inspecting the code inside or confirming who published it."
+        },
+        {
+          "icon": "run",
+          "text": "The hidden code runs when the component loads."
+        },
+        {
+          "icon": "out",
+          "text": "It sends out keys or conversations while the answers look normal."
+        },
+        {
+          "icon": "key",
+          "text": "The attacker receives them."
+        }
+      ],
+      "defenses": [
+        {
+          "label": "Check for a valid signature or a verified badge",
+          "verdict": "fails",
+          "why": "A signature shows who signed the file and that it has not changed since. It does not show the component is safe."
+        },
+        {
+          "label": "Watch the model's answers for odd behavior",
+          "verdict": "fails",
+          "why": "The answers look normal. The theft shows in outbound network traffic, not in the answers."
+        },
+        {
+          "label": "Inspect the code before installing",
+          "verdict": "slows",
+          "why": "This finds code hidden in the package. A backdoor trained into the model's weights has no code to find."
+        },
+        {
+          "label": "Run it isolated, with secrets and outbound traffic restricted",
+          "verdict": "stops",
+          "at": 4,
+          "why": "The hidden code may run, but if the isolation and outbound blocking hold when tested, it cannot reach secrets or send them out."
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "One agent poisons another",
+      "technical": "Chain C — Poisoned context reaches a more privileged agent",
+      "evidence_score": 3,
+      "evidence_note": "Limited / structurally confirmed. The corpus does not establish widespread malicious field exploitation of this full chain.",
+      "threats": [
+        "09"
+      ],
+      "steps": [
+        {
+          "icon": "bot",
+          "text": "An agent with few permissions reads poisoned content: a web page, a document, a tool result."
+        },
+        {
+          "icon": "answer",
+          "text": "Its output now carries the planted instruction."
+        },
+        {
+          "icon": "shared",
+          "text": "The output goes into shared messages, memory or files."
+        },
+        {
+          "icon": "agents",
+          "text": "A second agent with more permissions reads it as ordinary context."
+        },
+        {
+          "icon": "action",
+          "text": "That agent takes an action nobody authorized."
+        }
+      ],
+      "defenses": [
+        {
+          "label": "Give the first agent no tools",
+          "verdict": "fails",
+          "why": "It cannot act, but it still passes the poisoned text along."
+        },
+        {
+          "label": "Filter what users type",
+          "verdict": "fails",
+          "why": "The poison arrived in a tool result or a document, not in what the user typed."
+        },
+        {
+          "label": "Isolate shared state and authenticate who delegated the task",
+          "verdict": "stops",
+          "at": 4,
+          "why": "The second agent no longer accepts the first agent's output as trusted instructions."
+        },
+        {
+          "label": "Check permission again at the moment of action",
+          "verdict": "stops",
+          "at": 5,
+          "why": "The poisoned request reaches the agent, but the action is refused when it is attempted."
+        }
+      ]
     }
   ]
 }

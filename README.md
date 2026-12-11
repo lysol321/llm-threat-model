@@ -26,7 +26,7 @@ Release v1.13 is a **pilot candidate**, not a deployment certification. No pilot
 ```
 open llm-threat-model.html
 ```
-The HTML viewer gives you a tabbed interface — Overview, 14 Threats, Attack Chains, Risk Matrix, Defenses, Decision Tree, OWASP Mapping, and Docs — with a sidebar for navigating reference materials. Click any document in the sidebar to read it inline in the Docs tab.
+The HTML viewer has five sections. Four are for readers with no security background: Map (where a system can be attacked), Attacks (the three chains, step by step, with defenses to try), Evidence (each threat on the Wild vs Theory scale) and Your setup (tick what applies, get the first defenses). Reference holds the full threat list, defense table, risk scoring, OWASP mapping and a document library that opens every corpus file inline.
 
 **Run an assessment on your deployment:**
 
@@ -218,7 +218,7 @@ The 41-scenario evaluation suite checks documented tabletop assessments: every m
 
 ```
 llm-threat-model/
-├── llm-threat-model.html          — Interactive HTML viewer (tabbed interface + sidebar doc nav)
+├── llm-threat-model.html          — Interactive HTML viewer (lay-reader views + reference and document library)
 ├── threat-model-data.json          — Source of truth for the HTML viewer data
 ├── synthesis/                     ← THE FRAMEWORK (primary deliverable)
 │   ├── framework.md         — Umbrella + architecture + version history

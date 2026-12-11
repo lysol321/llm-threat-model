@@ -86,6 +86,11 @@ def build_data_block(data: dict, no_md: bool) -> str:
         lines.append(f"const DTREE_DATA = {js(data['dtree'])};")
     if data.get("controls"):
         lines.append(f"const CONTROLS = {js(data['controls'])};")
+    # Lay-reader views: the system map (zones) and the step-through attack chains.
+    if data.get("zones"):
+        lines.append(f"const ZONES = {js(data['zones'])};")
+    if data.get("chains"):
+        lines.append(f"const CHAINS = {js(data['chains'])};")
 
     # Embed MD->HTML for every sidebar section that exposes markdown files.
     # The doc viewer in llm-threat-model.html dispatches on section name, so
